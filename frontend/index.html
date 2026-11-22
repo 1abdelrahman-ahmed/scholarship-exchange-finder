@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholarship Finder | AI-Powered Transparent Academic Opportunities</title>
+  <meta name="description" content="Discover international scholarships and summer exchange programs matched to your academic profile with transparent eligibility explanations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Scholarship Finder</span>
+            <span class="brand-badge">HAI Transparency</span>
+          </div>
+        </div>
+        <button class="mobile-close-btn" id="mobileCloseBtn" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <!-- Profile Summary Widget in Sidebar -->
+      <div class="sidebar-profile-card" id="sidebarProfileWidget">
+        <div class="profile-widget-header">
+          <span class="widget-label">Student Profile</span>
+          <span class="profile-pct" id="sidebarProfilePct">0%</span>
+        </div>
+        <div class="progress-bar-bg" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="sidebarProgressBar">
+          <div class="progress-bar-fill" id="sidebarProgressFill" style="width: 0%;"></div>
+        </div>
+        <div class="widget-meta">
+          <span class="widget-name" id="sidebarProfileName">Unsaved Profile</span>
+          <span class="widget-status" id="sidebarProfileStatus">Incomplete</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" role="tablist">
+        <button class="nav-item active" data-view="welcome-view" role="tab" aria-selected="true" id="nav-welcome">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button class="nav-item" data-view="profile-view" role="tab" aria-selected="false" id="nav-profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>My Profile</span>
+          <span class="nav-pill" id="profilePillBadge">New</span>
+        </button>
+
+        <button class="nav-item" data-view="assistant-view" role="tab" aria-selected="false" id="nav-assistant">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <line x1="9" y1="10" x2="15" y2="10"/>
+            <line x1="12" y1="7" x2="12" y2="13"/>
+          </svg>
+          <span>AI Assistant</span>
+          <span class="nav-ai-dot" title="Active AI Engine"></span>
+        </button>
+
+        <button class="nav-item" data-view="opportunities-view" role="tab" aria-selected="false" id="nav-opportunities">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>Opportunities Explorer</span>
+          <span class="nav-count" id="navTotalCount">14</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-status-badge" id="apiStatusBadge">
+          <span class="status-indicator-dot" id="apiStatusDot"></span>
+          <span class="status-text" id="apiStatusText">Connecting...</span>
+        </div>
+        <p class="sidebar-disclaimer">
+          Guidance platform only. Does not guarantee admission or submit applications.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="mainContent">
+      <!-- Mobile Header -->
+      <header class="mobile-header">
+        <button class="menu-toggle-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <span class="mobile-title">Scholarship Finder</span>
+        <button class="header-action-btn" id="headerProfileBtn" title="Go to My Profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Global Toast Container -->
+      <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+      <!-- ============================================== -->
+      <!-- VIEW 1: WELCOME SCREEN                         -->
+      <!-- ============================================== -->
+      <section class="content-view active" id="welcome-view" role="tabpanel" aria-labelledby="nav-welcome">
+        <div class="view-inner welcome-container">
+          <!-- Hero Section -->
+          <div class="welcome-hero">
+            <div class="hero-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>Human-AI Interaction Principle: Transparent Eligibility</span>
+            </div>
+            <h1 class="hero-title">
+              Find scholarships that match your academic profile.
+            </h1>
+            <p class="hero-subtitle">
+              Explore opportunities, understand your eligibility, and discover why each scholarship may be right for you. We provide clear, verifiable explanations without false certainty.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg" id="welcomeCreateProfileBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <line x1="19" y1="8" x2="19" y2="14"/>
+                  <line x1="22" y1="11" x2="16" y2="11"/>
+                </svg>
+                <span>Create My Profile</span>
+              </button>
+              <button class="btn btn-secondary btn-lg" id="welcomeExploreBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span>Browse Opportunities</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Transparency Notice Card -->
+          <div class="transparency-callout">
+            <div class="callout-header">
+              <div class="callout-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="callout-title">What This AI Assistant Can and Cannot Do</h2>
+                <p class="callout-desc">Transparency and trust are at the core of our platform.</p>
+              </div>
+            </div>
+            <div class="callout-grid">
+              <div class="callout-col can-do">
+                <div class="col-header">
+                  <span class="status-chip chip-success">What We Do</span>
+                </div>
+                <ul>
+                  <li><strong>Deterministic rule-based matching:</strong> Eligibility criteria are checked against program rules.</li>
+                  <li><strong>Clear criteria breakdowns:</strong> Explicitly displays which criteria you meet (Match), do not meet (No Match), or need verification (Unknown).</li>
+                  <li><strong>Official source verification:</strong> Links to official university or governmental portals with verified dates.</li>
+                  <li><strong>Distinguish demo data:</strong> Clearly labels synthetic opportunities used for testing.</li>
+                </ul>
+              </div>
+              <div class="callout-col cannot-do">
+                <div class="col-header">
+                  <span class="status-chip chip-warning">What We Do Not Do</span>
+                </div>
+                <ul>
+                  <li><strong>Never guarantee admissions:</strong> Match score indicates eligibility criteria alignment, not admission probability.</li>
+                  <li><strong>No automatic applications:</strong> We do not submit applications on your behalf; you must apply through official portals.</li>
+                  <li><strong>Never invent requirements:</strong> Missing requirements are flagged as Unknown, never guessed.</li>
+                  <li><strong>No hallucinated links:</strong> All sources are verified official URLs or explicitly marked demo records.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Target User Personas -->
+          <div class="personas-section">
+            <h2 class="section-title">Designed for Your Academic Journey</h2>
+            <div class="personas-grid">
+              <div class="persona-card">
+                <div class="persona-icon icon-egypt">🇪🇬</div>
+                <h3 class="persona-title">Egyptian Master's Applicants</h3>
+                <p class="persona-desc">
+                  Tailored matching for prestigious global scholarships open to Egyptian graduates, including DAAD Helmut-Schmidt, Chevening, Fulbright, Campus France Eiffel, and MEXT.
+                </p>
+              </div>
+              <div class="persona-card">
+                <div class="persona-icon">☀️</div>
+                <h3 class="persona-title">Summer Exchange Students</h3>
+                <p class="persona-desc">
+                  Discover prestigious fully funded summer research opportunities like CERN Summer Student Programme and DESY, designed for 3rd and 4th-year undergraduates.
+                </p>
+              </div>
+              <div class="persona-card">
+                <div class="persona-icon">🔍</div>
+                <h3 class="persona-title">Guidance for Incomplete Profiles</h3>
+                <p class="persona-desc">
+                  Missing your GPA or haven't taken the IELTS test yet? The platform transparently marks these as unverified and guides you on what is needed to become eligible.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Platform Stats / Verification Bar -->
+          <div class="stats-bar">
+            <div class="stat-item">
+              <span class="stat-number" id="statsTotalCount">14</span>
+              <span class="stat-label">Curated Opportunities</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">100%</span>
+              <span class="stat-label">Transparent Criteria</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">0</span>
+              <span class="stat-label">Black-Box Guesswork</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">Groq</span>
+              <span class="stat-label">Llama-3.3 Powered</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- VIEW 2: MY PROFILE                             -->
+      <!-- ============================================== -->
+      <section class="content-view" id="profile-view" role="tabpanel" aria-labelledby="nav-profile">
+        <div class="view-inner profile-container">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">My Student Profile</h1>
+              <p class="view-subtitle">
+                Fill in your academic background and preferences. Information is stored securely in your browser's localStorage.
+              </p>
+            </div>
+            <div class="profile-header-actions">
+              <button type="button" class="btn btn-outline" id="loadSampleProfileBtn" title="Load sample Egyptian Computer Science student">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Load Sample Profile</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="saveProfileBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                  <polyline points="17 21 17 13 7 13 7 21"/>
+                  <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                <span>Save Profile</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Profile Completion Banner -->
+          <div class="profile-completion-card">
+            <div class="completion-meta">
+              <div class="completion-text">
+                <span class="completion-title">Profile Completeness</span>
+                <span class="completion-desc" id="profileCompletionHint">Complete your profile for more decisive matching.</span>
+              </div>
+              <div class="completion-score-badge" id="profileScoreBadge">0% Completed</div>
+            </div>
+            <div class="progress-bar-bg" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar-fill" id="profileProgressFill" style="width: 0%;"></div>
+            </div>
+            <div class="missing-fields-chips" id="missingFieldsContainer">
+              <!-- Dynamically populated missing fields -->
+            </div>
+          </div>
+
+          <!-- Profile Form -->
+          <form id="studentProfileForm" class="profile-form" novalidate>
+            <!-- Section 1: Personal Information -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div class="form-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="form-card-title">1. Personal Information</h2>
+                  <p class="form-card-desc">Citizenship determines primary scholarship eligibility.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="fullName">Full Name <span class="label-hint">(Optional)</span></label>
+                  <input type="text" id="fullName" name="fullName" class="form-input" placeholder="e.g. Abdelrahman Ahmed">
+                </div>
+
+                <div class="form-group">
+                  <label for="nationality">Nationality <span class="required-asterisk" aria-hidden="true">*</span></label>
+                  <select id="nationality" name="nationality" class="form-select" required aria-required="true">
+                    <option value="Egyptian" selected>Egyptian (Egypt)</option>
+                    <option value="Algerian">Algerian</option>
+                    <option value="Moroccan">Moroccan</option>
+                    <option value="Tunisian">Tunisian</option>
+                    <option value="Jordanian">Jordanian</option>
+                    <option value="Lebanese">Lebanese</option>
+                    <option value="Palestinian">Palestinian</option>
+                    <option value="Sudanese">Sudanese</option>
+                    <option value="Other">Other International Country</option>
+                  </select>
+                  <div class="field-error" id="nationalityError"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="age">Age <span class="label-hint">(Optional, in years)</span></label>
+                  <input type="number" id="age" name="age" class="form-input" min="16" max="65" placeholder="e.g. 23">
+                  <div class="field-error" id="ageError"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Academic Background -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div class="form-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="form-card-title">2. Academic Background</h2>
+                  <p class="form-card-desc">Your education stage, degree goals, and GPA.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="academicStatus">Academic Status <span class="required-asterisk" aria-hidden="true">*</span></label>
+                  <select id="academicStatus" name="academicStatus" class="form-select" required>
+                    <option value="" disabled selected>Select current status...</option>
+                    <option value="Current Student">Current Student (1st to 3rd year)</option>
+                    <option value="Final Year Student">Final Year Student</option>
+                    <option value="Graduated">Graduated (Degree Holder)</option>
+                  </select>
+                  <div class="field-error" id="academicStatusError"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="currentEducationLevel">Current Education Level</label>
+                  <select id="currentEducationLevel" name="currentEducationLevel" class="form-select">
+                    <option value="Bachelor's" selected>Bachelor's Degree</option>
+                    <option value="Master's">Master's Degree</option>
+                    <option value="High School">High School</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="targetDegree">Target Opportunity Degree <span class="required-asterisk" aria-hidden="true">*</span></label>
+                  <select id="targetDegree" name="targetDegree" class="form-select" required>
+                    <option value="Master's" selected>Master's Degree</option>
+                    <option value="Summer Exchange">Summer Exchange Program</option>
+                    <option value="Bachelor's">Bachelor's Degree</option>
+                    <option value="PhD">PhD / Doctorate</option>
+                    <option value="Other">Other Academic Program</option>
+                  </select>
+                  <div class="field-error" id="targetDegreeError"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="fieldOfStudy">Field of Study <span class="required-asterisk" aria-hidden="true">*</span></label>
+                  <input type="text" id="fieldOfStudy" name="fieldOfStudy" class="form-input" placeholder="e.g. Computer Science, Public Policy, Electrical Engineering" required>
+                  <div class="field-error" id="fieldOfStudyError"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="graduationYear">Graduation Year <span class="label-hint">(Optional)</span></label>
+                  <input type="number" id="graduationYear" name="graduationYear" class="form-input" min="2015" max="2035" placeholder="e.g. 2025">
+                </div>
+
+                <!-- GPA Section with scale validation -->
+                <div class="form-group form-group-split">
+                  <div class="split-col">
+                    <label for="gpa">GPA <span class="required-asterisk" aria-hidden="true">*</span></label>
+                    <input type="number" step="0.01" id="gpa" name="gpa" class="form-input" placeholder="e.g. 3.4" required>
+                    <div class="field-error" id="gpaError"></div>
+                  </div>
+                  <div class="split-col">
+                    <label for="gpaScale">GPA Scale</label>
+                    <select id="gpaScale" name="gpaScale" class="form-select">
+                      <option value="4.0" selected>4.0 Scale (e.g. 3.5)</option>
+                      <option value="5.0">5.0 Scale (e.g. 4.2)</option>
+                      <option value="10.0">10.0 Scale (e.g. 8.5)</option>
+                      <option value="100.0">Percentage / 100 Scale (e.g. 85%)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: English Language Proficiency -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div class="form-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="form-card-title">3. English Language Proficiency</h2>
+                  <p class="form-card-desc">Not mandatory to continue. If not taken, we mark language as unverified.</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="radio-group-label">Do you have an official English proficiency test?</label>
+                <div class="radio-inline-group">
+                  <label class="radio-label">
+                    <input type="radio" name="hasEnglishTest" value="yes" id="englishYes">
+                    <span>Yes, I have an official test</span>
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="hasEnglishTest" value="no" id="englishNo" checked>
+                    <span>No test taken yet (I'll check programs without IELTS or prepare later)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- English Details (Conditional) -->
+              <div class="english-details-container" id="englishDetailsGroup" style="display: none;">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="englishTestType">Test Type</label>
+                    <select id="englishTestType" name="englishTestType" class="form-select">
+                      <option value="IELTS" selected>IELTS (Academic)</option>
+                      <option value="TOEFL">TOEFL iBT</option>
+                      <option value="Duolingo">Duolingo English Test</option>
+                      <option value="Other">Other Certificate</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="englishTestScore">Test Score</label>
+                    <input type="number" step="0.5" id="englishTestScore" name="englishTestScore" class="form-input" placeholder="e.g. 7.0 for IELTS, 95 for TOEFL">
+                    <div class="field-error" id="englishScoreError"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="englishTestDate">Test Date <span class="label-hint">(Optional)</span></label>
+                    <input type="date" id="englishTestDate" name="englishTestDate" class="form-input">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Scholarship Preferences -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div class="form-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="form-card-title">4. Scholarship Preferences</h2>
+                  <p class="form-card-desc">Preferences influence match ranking, never false disqualification.</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Preferred Countries <span class="label-hint">(Select all that interest you)</span></label>
+                <div class="pill-checkbox-group" id="preferredCountriesGroup">
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="Germany" checked><span>🇩🇪 Germany</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="United Kingdom" checked><span>🇬🇧 United Kingdom</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="United States"><span>🇺🇸 United States</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="France"><span>🇫🇷 France</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="Japan"><span>🇯🇵 Japan</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="Sweden"><span>🇸🇪 Sweden</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="Switzerland"><span>🇨🇭 Switzerland</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="Spain"><span>🇪🇸 Spain</span></label>
+                  <label class="pill-checkbox"><input type="checkbox" name="preferredCountries" value="Netherlands"><span>🇳🇱 Netherlands</span></label>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="fundingPreference">Funding Preference</label>
+                  <select id="fundingPreference" name="fundingPreference" class="form-select">
+                    <option value="Fully Funded" selected>Fully Funded (Tuition + Living Stipend)</option>
+                    <option value="Partially Funded">Partially Funded (Tuition Waiver)</option>
+                    <option value="Any">Any Funding Type</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="preferredDegreeLevel">Preferred Degree / Program</label>
+                  <select id="preferredDegreeLevel" name="preferredDegreeLevel" class="form-select">
+                    <option value="Master's" selected>Master's Program</option>
+                    <option value="Summer Exchange">Summer Exchange Program</option>
+                    <option value="Bachelor's">Bachelor's Program</option>
+                    <option value="PhD">Doctoral / PhD Program</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Action Footer -->
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary btn-lg" id="submitProfileBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span>Save Profile to Browser</span>
+              </button>
+              <button type="button" class="btn btn-success btn-lg" id="findMatchesBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span>Find Matching Scholarships Now</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- VIEW 3: AI ASSISTANT                           -->
+      <!-- ============================================== -->
+      <section class="content-view" id="assistant-view" role="tabpanel" aria-labelledby="nav-assistant">
+        <div class="assistant-layout">
+          <!-- Chat Panel -->
+          <div class="chat-panel">
+            <!-- Chat Header -->
+            <div class="chat-header">
+              <div class="chat-header-info">
+                <div class="assistant-avatar">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="chat-header-title">Scholarship Finder Assistant</h2>
+                  <span class="chat-header-status">
+                    <span class="status-indicator-dot online"></span>
+                    <span id="chatModelName">Llama-3.3 (Groq)</span> &bull; HAI Transparency Engine
+                  </span>
+                </div>
+              </div>
+              <div class="chat-header-actions">
+                <button type="button" class="btn btn-sm btn-outline" id="toggleInspectorBtn" title="Toggle right side panel (Expand/Collapse)" aria-label="Toggle right side panel">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                    <line x1="15" y1="3" x2="15" y2="21"/>
+                  </svg>
+                  <span id="toggleInspectorText">Hide Details</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" id="clearChatBtn" title="Start a fresh conversation session">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                  <span>New Chat</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Profile Alert Banner (if profile incomplete or missing) -->
+            <div class="chat-profile-banner" id="chatProfileBanner">
+              <div class="banner-icon">⚠️</div>
+              <div class="banner-text">
+                <strong>No complete student profile detected:</strong>
+                <span id="chatProfileBannerText">Please create your academic profile to receive verified eligibility breakdowns.</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="chatBannerProfileBtn">Edit Profile</button>
+            </div>
+
+            <!-- Messages Stream Area -->
+            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+              <!-- Initial Welcome Message -->
+              <div class="message-bubble assistant">
+                <div class="message-avatar">🎓</div>
+                <div class="message-body">
+                  <div class="message-content">
+                    <p>Welcome! I am your <strong>Scholarship Finder Assistant</strong>.</p>
+                    <p>I connect your student profile with our verified opportunity dataset and explain <em>exactly</em> why you qualify or what requirements are still missing. Every recommendation comes with an official source and transparent eligibility breakdown.</p>
+                    <p>How can I help you today? You can try one of the suggested prompts below or ask any question about international scholarships.</p>
+                  </div>
+                  <div class="message-time">Just now</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Suggested Prompts Row -->
+            <div class="suggested-prompts-wrapper">
+              <span class="prompts-label">Suggested prompts:</span>
+              <div class="suggested-prompts" id="suggestedPromptsContainer">
+                <button class="prompt-chip" data-prompt="Find fully funded master's scholarships in Germany.">🇩🇪 Master's in Germany</button>
+                <button class="prompt-chip" data-prompt="Which scholarships match my academic profile?">🎯 Match My Profile</button>
+                <button class="prompt-chip" data-prompt="Show me scholarships that don't require IELTS.">📄 No IELTS Required</button>
+                <button class="prompt-chip" data-prompt="Show me international summer research exchange programs.">☀️ Summer Exchanges</button>
+                <button class="prompt-chip" data-prompt="What information is missing from my profile?">🔍 Missing Profile Info</button>
+              </div>
+            </div>
+
+            <!-- Input Box Form -->
+            <div class="chat-input-area">
+              <form id="chatForm" class="chat-input-form">
+                <textarea 
+                  id="chatInput" 
+                  class="chat-textarea" 
+                  rows="2" 
+                  placeholder="Ask about scholarships, eligibility criteria, or exchange programs..."
+                  aria-label="Your message to the scholarship assistant"
+                  required
+                ></textarea>
+                <button type="submit" class="btn btn-primary chat-send-btn" id="sendBtn" aria-label="Send message">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </form>
+              <div class="chat-input-hint">
+                <span>Press <strong>Enter</strong> to send &bull; <strong>Shift + Enter</strong> for a new line</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side Inspector Panel (Live Context & Active Card) -->
+          <div class="chat-side-inspector" id="chatSideInspector">
+            <div class="side-inspector-header">
+              <h3 class="side-inspector-title">Active Profile Context</h3>
+              <button class="btn btn-xs btn-outline" id="sideInspectorRefreshBtn">Refresh</button>
+            </div>
+            <div class="side-profile-summary" id="sideProfileSummary">
+              <!-- Dynamically rendered profile chips -->
+            </div>
+
+            <div class="side-inspector-divider"></div>
+
+            <h3 class="side-inspector-title">Latest Matched Opportunities</h3>
+            <p class="side-inspector-desc">Click any card to inspect full criteria breakdown.</p>
+            <div class="side-results-list" id="sideResultsList">
+              <div class="empty-side-state">
+                Ask the assistant or run a profile match to populate live opportunities here.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- VIEW 4: OPPORTUNITIES EXPLORER                 -->
+      <!-- ============================================== -->
+      <section class="content-view" id="opportunities-view" role="tabpanel" aria-labelledby="nav-opportunities">
+        <div class="view-inner opportunities-container">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Opportunities Explorer</h1>
+              <p class="view-subtitle">
+                Explore all curated international scholarships and exchanges evaluated against your saved student profile.
+              </p>
+            </div>
+            <div class="view-header-stats" id="explorerCountSummary">
+              <!-- Count summary badges -->
+            </div>
+          </div>
+
+          <!-- Explorer Filter Bar -->
+          <div class="explorer-filter-bar">
+            <div class="filter-search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="explorerSearchInput" placeholder="Filter by name, country, university, or field...">
+            </div>
+
+            <div class="filter-controls">
+              <select id="explorerCountryFilter" class="filter-select" aria-label="Filter by Country">
+                <option value="All">All Countries</option>
+                <option value="Germany">Germany</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="United States">United States</option>
+                <option value="France">France</option>
+                <option value="Japan">Japan</option>
+                <option value="Sweden">Sweden</option>
+                <option value="Switzerland">Switzerland</option>
+                <option value="Spain">Spain</option>
+                <option value="Netherlands">Netherlands</option>
+              </select>
+
+              <select id="explorerFundingFilter" class="filter-select" aria-label="Filter by Funding">
+                <option value="Any">All Funding Types</option>
+                <option value="Fully Funded">Fully Funded</option>
+                <option value="Partially Funded">Partially Funded</option>
+              </select>
+
+              <select id="explorerDegreeFilter" class="filter-select" aria-label="Filter by Degree Level">
+                <option value="All">All Degree Levels</option>
+                <option value="Master">Master's</option>
+                <option value="Summer Exchange">Summer Exchange</option>
+                <option value="Bachelor">Bachelor's</option>
+                <option value="PhD">PhD</option>
+              </select>
+
+              <button class="btn btn-outline btn-sm" id="resetExplorerFiltersBtn">Reset</button>
+            </div>
+          </div>
+
+          <!-- Results Grid -->
+          <div class="opportunities-grid" id="opportunitiesGrid" aria-live="polite">
+            <div class="grid-loading-spinner">
+              <div class="spinner"></div>
+              <span>Evaluating scholarship rules against profile...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transparency Breakdown Modal -->
+      <div class="modal-backdrop" id="transparencyModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="display: none;">
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <div class="modal-badge-row" id="modalBadgeRow"></div>
+              <h2 class="modal-title" id="modalTitle">Scholarship Name</h2>
+              <p class="modal-subtitle" id="modalSubtitle">University, Country</p>
+            </div>
+            <button class="modal-close-btn" id="closeModalBtn" aria-label="Close dialog">✕</button>
+          </div>
+
+          <div class="modal-body" id="modalBody">
+            <!-- Populated dynamically with full transparency details -->
+          </div>
+
+          <div class="modal-footer">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="modalOfficialLinkBtn">
+              <span>Visit Official Portal</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-secondary" id="modalCloseActionBtn">Close</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

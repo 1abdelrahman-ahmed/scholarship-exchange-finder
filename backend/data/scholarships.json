@@ -1,0 +1,558 @@
+[
+  {
+    "id": "SCH001",
+    "name": "DAAD Helmut-Schmidt-Programme (Master's Scholarships for Public Policy and Good Governance)",
+    "university": "Selected German Universities (e.g., University of Passau, University of Erfurt, Osnabrück University)",
+    "country": "Germany",
+    "description": "Designed for future leaders from developing and emerging countries who want to promote democracy and social justice. Covers full tuition, monthly stipend, health insurance, and German language prep.",
+    "degree_levels": ["Master"],
+    "fields": ["Public Policy", "Political Science", "Social Sciences", "Economics", "Law", "International Relations"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "Developing Countries"],
+      "academic_status": ["Graduated", "Final Year"],
+      "min_gpa": 3.0,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "requires_work_experience": false
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "934 EUR/month",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": true,
+      "ielts_min_score": 6.5,
+      "toefl_min_score": 88
+    },
+    "application": {
+      "deadline": "July 31 annually (for courses starting next year)",
+      "application_url": "https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-scholarships/helmut-schmidt-programme/",
+      "official_url": "https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-scholarships/helmut-schmidt-programme/"
+    },
+    "transparency": {
+      "source_url": "https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-scholarships/helmut-schmidt-programme/",
+      "last_verified": "2024-11-01",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH002",
+    "name": "Chevening Scholarships",
+    "university": "Any accredited UK University",
+    "country": "United Kingdom",
+    "description": "The UK government's global scholarship programme offering full financial support for individuals with demonstrable leadership potential to undertake a one-year Master's degree in any subject.",
+    "degree_levels": ["Master"],
+    "fields": ["All Fields", "Computer Science", "Engineering", "Business", "Public Policy", "Law", "Healthcare"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "All Chevening-eligible countries"],
+      "academic_status": ["Graduated"],
+      "min_gpa": 3.0,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "requires_work_experience": true
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "Varies by location (~1,200 - 1,500 GBP/month)",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": false,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": "November early annual cutoff",
+      "application_url": "https://www.chevening.org/apply/",
+      "official_url": "https://www.chevening.org/scholarships/"
+    },
+    "transparency": {
+      "source_url": "https://www.chevening.org/scholarships/",
+      "last_verified": "2024-10-15",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH003",
+    "name": "Fulbright Egyptian Student Program (Master's Degree)",
+    "university": "Accredited Universities in the United States",
+    "country": "United States",
+    "description": "Provides fully funded grants for Egyptian university graduates to pursue Master's degrees in the United States in all fields of study (excluding clinical medical studies).",
+    "degree_levels": ["Master"],
+    "fields": ["All Fields", "Computer Science", "Engineering", "Social Sciences", "Humanities", "Business", "Sciences"],
+    "eligibility": {
+      "nationalities": ["Egyptian"],
+      "academic_status": ["Graduated"],
+      "min_gpa": 3.0,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "requires_work_experience": false
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "Living stipend + health benefits",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": true,
+      "ielts_min_score": 6.5,
+      "toefl_min_score": 80
+    },
+    "application": {
+      "deadline": "June annually",
+      "application_url": "https://fulbright-egypt.org/program/fsp/",
+      "official_url": "https://fulbright-egypt.org/program/fsp/"
+    },
+    "transparency": {
+      "source_url": "https://fulbright-egypt.org/program/fsp/",
+      "last_verified": "2024-10-20",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH004",
+    "name": "DAAD Development-Related Postgraduate Courses (EPOS)",
+    "university": "State-recognized Universities across Germany",
+    "country": "Germany",
+    "description": "Scholarships for professionals from developing and newly industrialised countries to pursue development-related Master's degrees across engineering, environmental sciences, public health, and economics.",
+    "degree_levels": ["Master"],
+    "fields": ["Engineering", "Environmental Sciences", "Public Health", "Economics", "Computer Science", "Agriculture"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "Developing Countries"],
+      "academic_status": ["Graduated"],
+      "min_gpa": 3.0,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "requires_work_experience": true
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "934 EUR/month",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": true,
+      "ielts_min_score": 6.0,
+      "toefl_min_score": 80
+    },
+    "application": {
+      "deadline": "August to October depending on program",
+      "application_url": "https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/",
+      "official_url": "https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/"
+    },
+    "transparency": {
+      "source_url": "https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/",
+      "last_verified": "2024-09-30",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH005",
+    "name": "Campus France Eiffel Excellence Scholarship Programme",
+    "university": "French Higher Education Institutions",
+    "country": "France",
+    "description": "Developed by the Ministry for Europe and Foreign Affairs to enable French higher education institutions to attract top international students for Master's and PhD programs.",
+    "degree_levels": ["Master", "PhD"],
+    "fields": ["Engineering", "Computer Science", "Sciences", "Economics", "Management", "Law", "Political Science"],
+    "eligibility": {
+      "nationalities": ["Non-French", "Egyptian", "All"],
+      "academic_status": ["Graduated", "Final Year"],
+      "min_gpa": 3.5,
+      "gpa_scale": 4.0,
+      "max_age": 27,
+      "requires_work_experience": false
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": false,
+      "monthly_stipend": true,
+      "stipend_amount": "1,181 EUR/month (Master)",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": false,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": "January 10 annually via French university nomination",
+      "application_url": "https://www.campusfrance.org/en/the-eiffel-scholarship-program",
+      "official_url": "https://www.campusfrance.org/en/the-eiffel-scholarship-program"
+    },
+    "transparency": {
+      "source_url": "https://www.campusfrance.org/en/the-eiffel-scholarship-program",
+      "last_verified": "2024-11-10",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH006",
+    "name": "MEXT Japanese Government Scholarship (Research/Master's - Embassy Track)",
+    "university": "Universities across Japan",
+    "country": "Japan",
+    "description": "Funded by Japan's Ministry of Education, Culture, Sports, Science and Technology (MEXT). Grants tuition, roundtrip airfare, and monthly stipend for graduate research and Master's degrees.",
+    "degree_levels": ["Master", "PhD"],
+    "fields": ["All Fields", "Engineering", "Computer Science", "Natural Sciences", "Humanities", "Social Sciences"],
+    "eligibility": {
+      "nationalities": ["Egyptian"],
+      "academic_status": ["Graduated", "Final Year"],
+      "min_gpa": 3.2,
+      "gpa_scale": 4.0,
+      "max_age": 35,
+      "requires_work_experience": false
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "144,000 JPY/month",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": false,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": "May annually at Embassy of Japan in Cairo",
+      "application_url": "https://www.eg.emb-japan.go.jp/itpr_en/culture_scholarship.html",
+      "official_url": "https://www.eg.emb-japan.go.jp/itpr_en/culture_scholarship.html"
+    },
+    "transparency": {
+      "source_url": "https://www.eg.emb-japan.go.jp/itpr_en/culture_scholarship.html",
+      "last_verified": "2024-10-05",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH007",
+    "name": "Swedish Institute Scholarship for Global Professionals (SISGP)",
+    "university": "Participating Swedish Higher Education Institutions",
+    "country": "Sweden",
+    "description": "Funded by the Swedish Ministry for Foreign Affairs. Targets ambitious professionals from selected eligible countries to pursue full-time English-taught Master's programs in Sweden.",
+    "degree_levels": ["Master"],
+    "fields": ["Computer Science", "Engineering", "Sustainability", "Health", "Social Sciences", "Business"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "Eligible Global Partner Countries"],
+      "academic_status": ["Graduated"],
+      "min_gpa": 3.0,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "requires_work_experience": true
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "12,000 SEK/month",
+      "accommodation": false,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": true,
+      "ielts_min_score": 6.5,
+      "toefl_min_score": 90
+    },
+    "application": {
+      "deadline": "February mid annually (admissions portal closes January)",
+      "application_url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+      "official_url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/"
+    },
+    "transparency": {
+      "source_url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+      "last_verified": "2024-10-18",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH008",
+    "name": "ETH Zurich Excellence Scholarship & Opportunity Programme (ESOP)",
+    "university": "ETH Zurich",
+    "country": "Switzerland",
+    "description": "Supports incoming Master students who belong to the top of their Bachelor class. Consists of a full study and living grant covering tuition and cost of living in Zurich.",
+    "degree_levels": ["Master"],
+    "fields": ["Computer Science", "Data Science", "Engineering", "Mathematics", "Natural Sciences", "Architecture"],
+    "eligibility": {
+      "nationalities": ["All", "Egyptian"],
+      "academic_status": ["Graduated", "Final Year"],
+      "min_gpa": 3.7,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "requires_work_experience": false
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "12,000 CHF/semester (~2,000 CHF/month)",
+      "accommodation": false,
+      "travel": false
+    },
+    "language": {
+      "ielts_required": true,
+      "ielts_min_score": 7.0,
+      "toefl_min_score": 100
+    },
+    "application": {
+      "deadline": "December 15 annually",
+      "application_url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarships.html",
+      "official_url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarships.html"
+    },
+    "transparency": {
+      "source_url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarships.html",
+      "last_verified": "2024-11-05",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH009",
+    "name": "CERN Summer Student Programme (Member & Non-Member States)",
+    "university": "CERN (European Organization for Nuclear Research)",
+    "country": "Switzerland",
+    "description": "A prestigious 8 to 13 weeks summer research exchange program for bachelor and master students in physics, computing, engineering, or mathematics to work on cutting-edge experimental projects in Geneva.",
+    "degree_levels": ["Summer Exchange", "Bachelor", "Master"],
+    "fields": ["Computer Science", "Physics", "Engineering", "Mathematics"],
+    "eligibility": {
+      "nationalities": ["All", "Egyptian"],
+      "academic_status": ["Current Student", "Final Year"],
+      "min_gpa": 3.0,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "min_years_completed": 3
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "92 CHF/day subsistence allowance (~2,760 CHF/month)",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": false,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": "Late January annually",
+      "application_url": "https://careers.cern/summer",
+      "official_url": "https://careers.cern/summer"
+    },
+    "transparency": {
+      "source_url": "https://careers.cern/summer",
+      "last_verified": "2024-11-12",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH010",
+    "name": "DESY Summer Student Programme",
+    "university": "Deutsches Elektronen-Synchrotron (DESY)",
+    "country": "Germany",
+    "description": "An 8-week summer exchange research programme in Hamburg or Zeuthen for undergraduate and master's students in physics, scientific computing, or related natural sciences.",
+    "degree_levels": ["Summer Exchange", "Bachelor", "Master"],
+    "fields": ["Physics", "Computer Science", "Natural Sciences", "Engineering"],
+    "eligibility": {
+      "nationalities": ["All", "Egyptian"],
+      "academic_status": ["Current Student", "Final Year"],
+      "min_gpa": 3.0,
+      "gpa_scale": 4.0,
+      "max_age": null,
+      "min_years_completed": 3
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "1,200 EUR/month plus travel reimbursement",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": false,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": "January 31 annually",
+      "application_url": "https://summerstudents.desy.de/",
+      "official_url": "https://summerstudents.desy.de/"
+    },
+    "transparency": {
+      "source_url": "https://summerstudents.desy.de/",
+      "last_verified": "2024-10-25",
+      "data_status": "official"
+    }
+  },
+  {
+    "id": "SCH011",
+    "name": "[DEMO / Illustrative] Nile-Bavaria AI & Data Science Fellowship",
+    "university": "Technical University of Munich (Partner Institute)",
+    "country": "Germany",
+    "description": "[DEMO / Illustrative Data for Testing] A synthetic collaborative initiative between Bavarian universities and Egyptian research faculties for students pursuing advanced Master degrees in Artificial Intelligence, Robotics, and Software Systems.",
+    "degree_levels": ["Master"],
+    "fields": ["Computer Science", "Artificial Intelligence", "Data Science", "Software Engineering"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "Arab League Countries"],
+      "academic_status": ["Graduated", "Final Year"],
+      "min_gpa": 3.2,
+      "gpa_scale": 4.0,
+      "max_age": 30
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "1,050 EUR/month",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": true,
+      "ielts_min_score": 6.5,
+      "toefl_min_score": 85
+    },
+    "application": {
+      "deadline": "May 1 annually (Synthetic Demo)",
+      "application_url": null,
+      "official_url": null
+    },
+    "transparency": {
+      "source_url": null,
+      "last_verified": "2024-11-20",
+      "data_status": "illustrative"
+    }
+  },
+  {
+    "id": "SCH012",
+    "name": "[DEMO / Illustrative] Euro-Med Green Energy Summer Exchange",
+    "university": "Polytechnic University of Valencia & Grenoble INP",
+    "country": "Spain",
+    "description": "[DEMO / Illustrative Data for Testing] A 6-week synthetic summer exchange program in solar energy, smart grids, and clean desalination techniques open to undergraduate students in their 3rd or 4th year.",
+    "degree_levels": ["Summer Exchange", "Bachelor"],
+    "fields": ["Engineering", "Renewable Energy", "Environmental Sciences", "Electrical Engineering"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "Mediterranean Countries", "All"],
+      "academic_status": ["Current Student", "Final Year"],
+      "min_gpa": 2.7,
+      "gpa_scale": 4.0,
+      "max_age": null
+    },
+    "funding": {
+      "type": "Fully Funded",
+      "tuition": true,
+      "monthly_stipend": true,
+      "stipend_amount": "800 EUR/month + hostel accommodation",
+      "accommodation": true,
+      "travel": true
+    },
+    "language": {
+      "ielts_required": false,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": "March 15 annually (Synthetic Demo)",
+      "application_url": null,
+      "official_url": null
+    },
+    "transparency": {
+      "source_url": null,
+      "last_verified": "2024-11-20",
+      "data_status": "illustrative"
+    }
+  },
+  {
+    "id": "SCH013",
+    "name": "[DEMO / Illustrative] Nordic Tech Innovation Grant for Undergraduate Women",
+    "university": "Aalto University & KTH Royal Institute",
+    "country": "Sweden",
+    "description": "[DEMO / Illustrative Data for Testing] An illustrative 4-week summer research incubator for female undergraduate students in Computer Science, Human-Computer Interaction, and Product Design.",
+    "degree_levels": ["Summer Exchange", "Bachelor"],
+    "fields": ["Computer Science", "Human-Computer Interaction", "Information Technology", "Design"],
+    "eligibility": {
+      "nationalities": ["All", "Egyptian"],
+      "academic_status": ["Current Student", "Final Year"],
+      "min_gpa": null,
+      "gpa_scale": 4.0,
+      "max_age": null
+    },
+    "funding": {
+      "type": "Partially Funded",
+      "tuition": true,
+      "monthly_stipend": false,
+      "stipend_amount": "Tuition waiver and shared dorm housing only",
+      "accommodation": true,
+      "travel": false
+    },
+    "language": {
+      "ielts_required": false,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": "April 1 annually (Synthetic Demo)",
+      "application_url": null,
+      "official_url": null
+    },
+    "transparency": {
+      "source_url": null,
+      "last_verified": "2024-11-20",
+      "data_status": "illustrative"
+    }
+  },
+  {
+    "id": "SCH014",
+    "name": "[DEMO / Illustrative] Global South Policy & Social Innovation Grant",
+    "university": "Leiden University Institute of Public Administration",
+    "country": "Netherlands",
+    "description": "[DEMO / Illustrative Data for Testing] A synthetic partial tuition scholarship for students from African and Middle Eastern nations pursuing graduate degrees in governance, migration studies, or international development.",
+    "degree_levels": ["Master"],
+    "fields": ["Public Policy", "Social Sciences", "International Relations", "Economics"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "African Countries", "Middle Eastern Countries"],
+      "academic_status": ["Graduated", "Final Year"],
+      "min_gpa": 2.8,
+      "gpa_scale": 4.0,
+      "max_age": null
+    },
+    "funding": {
+      "type": "Partially Funded",
+      "tuition": false,
+      "monthly_stipend": false,
+      "stipend_amount": "50% tuition reduction waiver (~8,000 EUR)",
+      "accommodation": false,
+      "travel": false
+    },
+    "language": {
+      "ielts_required": true,
+      "ielts_min_score": 6.5,
+      "toefl_min_score": 90
+    },
+    "application": {
+      "deadline": "April 30 annually (Synthetic Demo)",
+      "application_url": null,
+      "official_url": null
+    },
+    "transparency": {
+      "source_url": null,
+      "last_verified": "2024-11-20",
+      "data_status": "illustrative"
+    }
+  }
+]
