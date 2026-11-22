@@ -1,5 +1,6 @@
 import os
 import json
+import re
 from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
 
@@ -41,6 +42,8 @@ def extract_missing_profile_fields(profile: Optional[StudentProfile]) -> List[st
         missing.append("Nationality")
     if not profile.academic_status:
         missing.append("Academic Status")
+    if profile.has_work_experience is None:
+        missing.append("Work Experience Information")
     if not profile.target_degree:
         missing.append("Target Degree")
     if not profile.field_of_study:
@@ -61,6 +64,7 @@ def build_safe_profile_summary(profile: Optional[StudentProfile]) -> Dict[str, A
     return {
         "nationality": profile.nationality,
         "academic_status": profile.academic_status,
+        "has_work_experience": profile.has_work_experience,
         "current_education_level": profile.current_education_level,
         "target_degree": profile.target_degree,
         "field_of_study": profile.field_of_study,
@@ -79,6 +83,28 @@ def filter_relevant_results(
     results: List[MatchingResult]
 ) -> List[MatchingResult]:
     msg = user_message.lower()
+    message_words = set(re.findall(r"[a-z0-9]+", msg))
+
+    if "demo" in message_words or "illustrative" in message_words:
+        demos = [r for r in results if r.scholarship_data_status == "illustrative"]
+        if demos:
+            return demos[:5]
+
+    stop_words = {
+        "a", "an", "and", "award", "degree", "exchange", "for", "of", "program",
+        "programme", "research", "scholarship", "scholarships", "student", "summer",
+        "the", "grant", "fellowship", "fully", "funded",
+    }
+    explicitly_named = []
+    for result in results:
+        identifying_words = {
+            word for word in re.findall(r"[a-z0-9]+", result.scholarship_name.lower())
+            if len(word) >= 3 and word not in stop_words
+        }
+        if identifying_words & message_words:
+            explicitly_named.append(result)
+    if explicitly_named:
+        return explicitly_named[:5]
     
     # Keyword-based preference filtering
     if "germany" in msg:
@@ -113,27 +139,115 @@ def filter_relevant_results(
     return results[:5]
 
 
+def has_unverified_claim(
+    reply: str,
+    profile: Optional[StudentProfile],
+    results: List[MatchingResult]
+) -> bool:
+    """Reject model replies containing numeric facts or URLs absent from trusted context."""
+    trusted_context = [json.dumps(build_safe_profile_summary(profile))]
+    trusted_urls = set()
+
+    for result in results:
+        trusted_context.extend([
+            result.description,
+            result.matching_explanation,
+            result.funding_type,
+            result.stipend_amount or "",
+            result.application_deadline or "",
+            result.last_verified or "",
+        ])
+        for criterion in result.criteria_breakdown.values():
+            trusted_context.extend([
+                criterion.details,
+                str(criterion.user_value),
+                str(criterion.required_value),
+            ])
+        trusted_urls.update(
+            url for url in (result.official_source, result.application_url) if url
+        )
+
+    trusted_numbers = set(re.findall(
+        r"(?<![A-Za-z])\d+(?:\.\d+)?%?(?![A-Za-z])",
+        " ".join(trusted_context)
+    ))
+    reply_numbers = set(re.findall(
+        r"(?<![A-Za-z])\d+(?:\.\d+)?%?(?![A-Za-z])",
+        reply
+    ))
+    if not reply_numbers.issubset(trusted_numbers):
+        return True
+    metric_pattern = r"\b(\d+(?:\.\d+)?)\s*(years?|months?|weeks?|days?|hours?)\b"
+    trusted_metrics = {
+        (value, unit.lower())
+        for value, unit in re.findall(metric_pattern, " ".join(trusted_context), re.IGNORECASE)
+    }
+    reply_metrics = {
+        (value, unit.lower())
+        for value, unit in re.findall(metric_pattern, reply, re.IGNORECASE)
+    }
+    if not reply_metrics.issubset(trusted_metrics):
+        return True
+
+    reply_urls = {
+        url.rstrip(".,;:)]}")
+        for url in re.findall(r"https?://[^\s)>]+", reply)
+    }
+    if not reply_urls.issubset(trusted_urls):
+        return True
+
+    lowered_reply = reply.lower()
+    for result in results:
+        english = result.criteria_breakdown.get("english_requirement")
+        if english and "no mandatory english test" in english.details.lower():
+            scholarship_words = {
+                word for word in re.findall(r"[a-z0-9]+", result.scholarship_name.lower())
+                if len(word) >= 4 and word not in {"scholarships", "program", "programme"}
+            }
+            if scholarship_words & set(re.findall(r"[a-z0-9]+", lowered_reply)):
+                without_negated = re.sub(
+                    r"\b(?:does not|doesn't|doesnt|do not|don't|dont|never)\s+require(?:s)?\s+(?:an?\s+)?(?:IELTS|TOEFL|English(?: proficiency)? test)\b"
+                    r"|\b(?:IELTS|TOEFL|English(?: proficiency)? test)\s+(?:is\s+)?not\s+(?:required|mandatory)\b"
+                    r"|\b(?:has|have)\s+no\s+(?:explicit\s+)?minimum\s+(?:IELTS|TOEFL)\b",
+                    "",
+                    lowered_reply,
+                )
+                if re.search(
+                    r"\b(?:requires?|must\s+(?:take|submit|have))\s+(?:an?\s+)?(?:IELTS|TOEFL|English(?: proficiency)? test)\b"
+                    r"|\b(?:IELTS|TOEFL|English(?: proficiency)? test)\s+(?:is\s+)?(?:required|mandatory)\b"
+                    r"|\bminimum\s+(?:IELTS|TOEFL)\b",
+                    without_negated,
+                ):
+                    return True
+
+    return False
+
+
 def generate_fallback_response(
     user_message: str,
     profile: Optional[StudentProfile],
     matching_results: List[MatchingResult],
     missing_fields: List[str],
-    note_groq_missing: bool = False
+    note_groq_missing: bool = False,
+    note_unverified_response: bool = False,
 ) -> str:
     """Deterministic, transparent response when Groq API key is unconfigured or unavailable."""
     msg = user_message.lower()
     lines = []
 
     if note_groq_missing:
-        lines.append("> [!NOTE]\n> Groq API key is not configured or offline. Running in deterministic transparent engine mode.")
+        lines.append("> [!NOTE]\n> Groq is unavailable or not configured. Running in deterministic transparent engine mode.")
+    if note_unverified_response:
+        lines.append("> [!NOTE]\n> The AI response included facts that could not be verified against the scholarship records. Showing the deterministic assessment instead.")
 
     if not profile or not profile.nationality:
-        return (
+        prompt = (
             "I noticed that you haven't completed your student profile yet.\n\n"
             "To give you accurate, personalized eligibility breakdowns and transparent recommendations, "
             "please navigate to **My Profile** in the left sidebar and enter your academic details (such as your nationality, target degree, field of study, and GPA).\n\n"
             "Once saved, ask me again and I will evaluate all opportunities against your profile!"
         )
+        return ("\n\n".join(lines) + "\n\n" + prompt) if lines else prompt
 
     if "missing" in msg and "profile" in msg:
         if missing_fields:
@@ -219,7 +333,10 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
     
     # 1. Run deterministic matching engine
     match_resp = match_scholarships(profile)
-    relevant = filter_relevant_results(request.message, match_resp.results)
+    conversation_context = " ".join(
+        [message.content for message in request.history[-6:]] + [request.message]
+    )
+    relevant = filter_relevant_results(conversation_context, match_resp.results)
 
     # 2. Extract sources
     sources: List[SourceItem] = []
@@ -267,10 +384,19 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
             "degree_levels": r.degree_levels,
             "fields": r.fields,
             "eligibility_status": r.eligibility_status,
+            "matching_explanation": r.matching_explanation,
             "matching_criteria": r.matching_criteria,
             "unmet_criteria": r.unmet_criteria,
             "missing_information": r.missing_information,
-            "criteria_breakdown": {k: {"status": v.status, "details": v.details} for k, v in r.criteria_breakdown.items()},
+            "criteria_breakdown": {
+                k: {
+                    "status": v.status,
+                    "details": v.details,
+                    "user_value": v.user_value,
+                    "required_value": v.required_value,
+                }
+                for k, v in r.criteria_breakdown.items()
+            },
             "funding_type": r.funding_type,
             "stipend_amount": r.stipend_amount,
             "official_source": r.official_source,
@@ -322,6 +448,14 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
         reply = chat_completion.choices[0].message.content or ""
         if not reply.strip():
             reply = generate_fallback_response(request.message, profile, relevant, missing_fields)
+        elif has_unverified_claim(reply, profile, relevant):
+            reply = generate_fallback_response(
+                request.message,
+                profile,
+                relevant,
+                missing_fields,
+                note_unverified_response=True,
+            )
 
         return ChatResponse(
             assistant_message=reply,
@@ -358,7 +492,7 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
             profile, 
             relevant, 
             missing_fields, 
-            note_groq_missing=False
+            note_groq_missing=True
         )
         return ChatResponse(
             assistant_message=fallback_msg,

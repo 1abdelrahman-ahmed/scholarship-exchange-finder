@@ -30,11 +30,11 @@
     },
     "application": {
       "deadline": "July 31 annually (for courses starting next year)",
-      "application_url": "https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-scholarships/helmut-schmidt-programme/",
-      "official_url": "https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-scholarships/helmut-schmidt-programme/"
+      "application_url": "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/",
+      "official_url": "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/"
     },
     "transparency": {
-      "source_url": "https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-scholarships/helmut-schmidt-programme/",
+      "source_url": "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/",
       "last_verified": "2024-11-01",
       "data_status": "official"
     }

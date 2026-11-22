@@ -1,6 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 from backend.main import app
+from backend.models.schemas import StudentProfile
+from backend.services.chatbot import filter_relevant_results, has_unverified_claim
+from backend.services.matching import match_scholarships
 
 client = TestClient(app)
 
@@ -46,6 +49,123 @@ def test_match_endpoint():
     assert len(data["results"]) > 0
     # Every result must have criteria_breakdown
     assert "criteria_breakdown" in data["results"][0]
+
+
+def test_empty_profile_does_not_inherit_default_nationality_or_degree():
+    response = client.post("/api/match", json={"profile": {}})
+    assert response.status_code == 200
+    result = next(
+        item for item in response.json()["results"]
+        if item["scholarship_id"] == "SCH003"
+    )
+    assert result["criteria_breakdown"]["nationality"]["status"] == "Unknown"
+    assert result["criteria_breakdown"]["degree_level"]["status"] == "Unknown"
+    assert result["eligibility_status"] == "Potentially Eligible"
+
+
+def test_match_rejects_gpa_outside_declared_scale():
+    response = client.post(
+        "/api/match",
+        json={"profile": {"gpa": 4.1, "gpa_scale": 4.0}},
+    )
+    assert response.status_code == 422
+
+
+def test_chat_rejects_blank_message():
+    response = client.post("/api/chat", json={"message": "   "})
+    assert response.status_code == 422
+
+
+def test_chat_retrieves_named_and_illustrative_scholarships():
+    profile = StudentProfile(
+        nationality="Egyptian",
+        academic_status="Graduated",
+        has_work_experience=True,
+        target_degree="Master's",
+        field_of_study="Computer Science",
+        gpa=3.65,
+        has_english_test=True,
+        english_test_type="IELTS",
+        english_test_score=7.0,
+    )
+    results = match_scholarships(profile).results
+
+    named = filter_relevant_results("Compare Chevening and Fulbright", results)
+    explicitly_named = filter_relevant_results(
+        "Why is Chevening suitable? State only its recorded English and work-experience criteria.",
+        results,
+    )
+    demos = filter_relevant_results("Show illustrative demo records", results)
+
+    assert {item.scholarship_id for item in named} == {"SCH002", "SCH003"}
+    assert {item.scholarship_id for item in explicitly_named} == {"SCH002"}
+    assert demos
+    assert all(item.scholarship_data_status == "illustrative" for item in demos)
+
+
+def test_chat_rejects_unverified_model_facts():
+    profile = StudentProfile(
+        nationality="Egyptian",
+        academic_status="Graduated",
+        has_work_experience=True,
+        target_degree="Master's",
+        field_of_study="Computer Science",
+        gpa=3.65,
+        has_english_test=True,
+        english_test_type="IELTS",
+        english_test_score=7.0,
+    )
+    results = filter_relevant_results(
+        "Why is Chevening suitable?",
+        match_scholarships(profile).results,
+    )
+
+    assert has_unverified_claim(
+        "Chevening requires IELTS with a minimum score of 6.0.",
+        profile,
+        results,
+    )
+    assert not has_unverified_claim(
+        "Chevening does not require IELTS.",
+        profile,
+        results,
+    )
+
+
+def test_chat_without_groq_configuration_is_explicit(monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    response = client.post("/api/chat", json={"message": "Find scholarships."})
+
+    assert response.status_code == 200
+    assert "Groq is unavailable or not configured" in response.json()["assistant_message"]
+
+
+def test_chat_with_invalid_groq_configuration_uses_transparent_fallback(monkeypatch):
+    import groq
+
+    class FailedModels:
+        def list(self):
+            raise RuntimeError("Invalid Groq credentials")
+
+    class FailedCompletions:
+        def create(self, **kwargs):
+            raise RuntimeError("Invalid Groq credentials")
+
+    class FailedChat:
+        def __init__(self):
+            self.completions = FailedCompletions()
+
+    class FailedGroq:
+        def __init__(self, **kwargs):
+            self.models = FailedModels()
+            self.chat = FailedChat()
+
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-invalid-key")
+    monkeypatch.setattr(groq, "Groq", FailedGroq)
+    response = client.post("/api/chat", json={"message": "Find scholarships."})
+
+    assert response.status_code == 200
+    assert "Groq is unavailable or not configured" in response.json()["assistant_message"]
 
 
 def test_chat_endpoint_graceful_response():

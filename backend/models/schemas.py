@@ -1,10 +1,10 @@
 from typing import List, Optional, Dict, Any, Union
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class StudentProfile(BaseModel):
     full_name: Optional[str] = Field(default=None, description="Student's full name")
-    nationality: Optional[str] = Field(default="Egyptian", description="Student's country of citizenship")
+    nationality: Optional[str] = Field(default=None, description="Student's country of citizenship")
     age: Optional[int] = Field(default=None, description="Student's age in years")
     
     # Academic background
@@ -12,12 +12,16 @@ class StudentProfile(BaseModel):
         default=None, 
         description="Current Student, Final Year Student, or Graduated"
     )
+    has_work_experience: Optional[bool] = Field(
+        default=None,
+        description="Whether the student has relevant work experience"
+    )
     current_education_level: Optional[str] = Field(
         default=None, 
         description="e.g. Bachelor's, Master's, High School"
     )
     target_degree: Optional[str] = Field(
-        default="Master's", 
+        default=None,
         description="Bachelor's, Master's, PhD, Summer Exchange, or Other"
     )
     field_of_study: Optional[str] = Field(
@@ -25,8 +29,8 @@ class StudentProfile(BaseModel):
         description="e.g. Computer Science, Mechanical Engineering, Public Policy"
     )
     graduation_year: Optional[int] = Field(default=None, description="Expected or past graduation year")
-    gpa: Optional[float] = Field(default=None, description="Grade point average")
-    gpa_scale: Optional[float] = Field(default=4.0, description="GPA scale maximum: 4.0, 5.0, 10.0, or 100.0")
+    gpa: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False, description="Grade point average")
+    gpa_scale: Optional[float] = Field(default=4.0, gt=0, allow_inf_nan=False, description="GPA scale maximum: 4.0, 5.0, 10.0, or 100.0")
     
     # Language proficiency
     has_english_test: Optional[bool] = Field(default=None, description="Whether student has taken an English proficiency test")
@@ -42,6 +46,13 @@ class StudentProfile(BaseModel):
         description="Fully Funded, Partially Funded, or Any"
     )
     preferred_degree_level: Optional[str] = Field(default=None, description="Preferred degree or program type")
+
+    @model_validator(mode="after")
+    def validate_gpa_within_scale(self):
+        scale = self.gpa_scale or 4.0
+        if self.gpa is not None and self.gpa > scale:
+            raise ValueError(f"GPA cannot exceed the declared scale of {scale}.")
+        return self
 
 
 class CriterionDetail(BaseModel):
@@ -100,6 +111,14 @@ class ChatRequest(BaseModel):
     message: str
     profile: Optional[StudentProfile] = None
     history: List[ChatMessage] = Field(default_factory=list)
+
+    @field_validator("message")
+    @classmethod
+    def validate_message_not_blank(cls, value: str) -> str:
+        message = value.strip()
+        if not message:
+            raise ValueError("Message cannot be blank.")
+        return message
 
 
 class SourceItem(BaseModel):

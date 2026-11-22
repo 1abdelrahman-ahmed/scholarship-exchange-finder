@@ -123,6 +123,100 @@ def test_matching_handles_missing_english_test():
             assert r.eligibility_status != "Eligible"
 
 
+def test_empty_profile_does_not_assume_nationality_or_degree():
+    response = match_scholarships(StudentProfile())
+    fulbright = next(r for r in response.results if r.scholarship_id == "SCH003")
+
+    assert fulbright.criteria_breakdown["nationality"].status == "Unknown"
+    assert fulbright.criteria_breakdown["degree_level"].status == "Unknown"
+    assert fulbright.eligibility_status == "Potentially Eligible"
+
+
+def test_work_experience_requirement_is_evaluated():
+    scholarship = next(s for s in load_scholarships() if s["id"] == "SCH002")
+    base_profile = {
+        "nationality": "Egyptian",
+        "academic_status": "Graduated",
+        "target_degree": "Master's",
+        "field_of_study": "Computer Science",
+        "gpa": 3.6,
+        "has_english_test": True,
+        "english_test_type": "IELTS",
+        "english_test_score": 7.0,
+    }
+
+    missing = evaluate_scholarship(scholarship, StudentProfile(**base_profile))
+    no_experience = evaluate_scholarship(
+        scholarship,
+        StudentProfile(**base_profile, has_work_experience=False),
+    )
+    has_experience = evaluate_scholarship(
+        scholarship,
+        StudentProfile(**base_profile, has_work_experience=True),
+    )
+
+    assert missing.criteria_breakdown["work_experience"].status == "Unknown"
+    assert missing.eligibility_status == "Potentially Eligible"
+    assert no_experience.criteria_breakdown["work_experience"].status == "No Match"
+    assert no_experience.eligibility_status == "Not Eligible"
+    assert has_experience.criteria_breakdown["work_experience"].status == "Match"
+    assert has_experience.eligibility_status == "Eligible"
+
+
+def test_unknown_requirements_are_not_treated_as_matches():
+    scholarship = next(s for s in load_scholarships() if s["id"] == "SCH011")
+    scholarship["eligibility"]["nationalities"] = None
+    scholarship["eligibility"]["min_gpa"] = None
+    scholarship["language"]["ielts_required"] = None
+    scholarship["eligibility"]["requires_work_experience"] = None
+    profile = StudentProfile(
+        nationality="Egyptian",
+        academic_status="Graduated",
+        target_degree="Master's",
+        field_of_study="Computer Science",
+        gpa=4.0,
+        has_work_experience=True,
+        has_english_test=True,
+        english_test_type="IELTS",
+        english_test_score=9.0,
+        age=23,
+    )
+
+    result = evaluate_scholarship(scholarship, profile)
+
+    assert result.criteria_breakdown["nationality"].status == "Unknown"
+    assert result.criteria_breakdown["gpa"].status == "Unknown"
+    assert result.criteria_breakdown["english_requirement"].status == "Unknown"
+    assert result.criteria_breakdown["work_experience"].status == "Unknown"
+    assert result.eligibility_status == "Potentially Eligible"
+
+
+def test_global_eligibility_is_explicit_and_unlisted_nationality_is_not():
+    from backend.services.matching import check_nationality_match
+
+    assert check_nationality_match("Atlantian", ["All"])[0] == "Match"
+    assert check_nationality_match("Atlantian", ["Egyptian"])[0] == "No Match"
+
+
+def test_computer_science_does_not_match_social_sciences_by_keyword_overlap():
+    response = evaluate_scholarship(
+        next(s for s in load_scholarships() if s["id"] == "SCH001"),
+        StudentProfile(
+            nationality="Egyptian",
+            academic_status="Graduated",
+            target_degree="Master's",
+            field_of_study="Computer Science",
+            gpa=3.8,
+            has_work_experience=False,
+            has_english_test=True,
+            english_test_type="IELTS",
+            english_test_score=7.5,
+        ),
+    )
+
+    assert response.criteria_breakdown["field_of_study"].status == "No Match"
+
+
 def test_funding_preference_ranking():
     profile_fully = StudentProfile(
         nationality="Egyptian",

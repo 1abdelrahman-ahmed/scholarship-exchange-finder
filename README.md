@@ -8,7 +8,7 @@ An AI-powered, transparent academic scholarship and international exchange disco
 
 University students seeking international scholarships often face black-box recommendations, vague requirements, and hallucinations from AI chatbots. **Scholarship Finder** addresses this challenge through complete, uncompromising transparency:
 
-- **Rule-Based Deterministic Matching:** Eligibility criteria (target degree, nationality, academic stage, field of study, GPA threshold, English language, and age) are computed by a deterministic Python engine. The LLM is **never** permitted to guess or hallucinate eligibility status.
+- **Rule-Based Deterministic Matching:** Eligibility criteria (target degree, nationality, academic stage, reported work experience, field of study, GPA threshold, English language, and age) are computed by a deterministic Python engine. The LLM is **never** permitted to guess or hallucinate eligibility status.
 - **Three-Tier Status System:**
   - 🟢 **Eligible:** All mandatory criteria are confirmed and met.
   - 🟡 **Potentially Eligible:** Some mandatory information is unverified or missing from the student's profile (e.g., GPA or English score not yet provided).

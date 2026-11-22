@@ -282,6 +282,9 @@ function getFormData() {
     nationality: document.getElementById('nationality').value,
     age: ageVal ? parseInt(ageVal, 10) : null,
     academic_status: document.getElementById('academicStatus').value || null,
+    has_work_experience: document.querySelector('input[name="hasWorkExperience"]:checked')
+      ? document.querySelector('input[name="hasWorkExperience"]:checked').value === 'yes'
+      : null,
     current_education_level: document.getElementById('currentEducationLevel').value || null,
     target_degree: document.getElementById('targetDegree').value || "Master's",
     field_of_study: document.getElementById('fieldOfStudy').value.trim() || null,
@@ -314,7 +317,7 @@ function saveProfile() {
 function loadSavedProfile() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {
-    updateProfileCompletenessUI(0, ['Nationality', 'Academic Status', 'Target Degree', 'Field of Study', 'GPA']);
+    updateProfileCompletenessUI(0, ['Nationality', 'Academic Status', 'Work Experience Info', 'Target Degree', 'Field of Study', 'GPA']);
     updateSidebarWidget();
     return;
   }
@@ -335,12 +338,15 @@ function populateFormWithData(data) {
   if (data.nationality) document.getElementById('nationality').value = data.nationality;
   if (data.age) document.getElementById('age').value = data.age;
   if (data.academic_status) document.getElementById('academicStatus').value = data.academic_status;
+  if (data.has_work_experience !== null && data.has_work_experience !== undefined) {
+    document.getElementById(data.has_work_experience ? 'workExperienceYes' : 'workExperienceNo').checked = true;
+  }
   if (data.current_education_level) document.getElementById('currentEducationLevel').value = data.current_education_level;
   if (data.target_degree) document.getElementById('targetDegree').value = data.target_degree;
   if (data.field_of_study) document.getElementById('fieldOfStudy').value = data.field_of_study;
   if (data.graduation_year) document.getElementById('graduationYear').value = data.graduation_year;
   if (data.gpa !== null && data.gpa !== undefined) document.getElementById('gpa').value = data.gpa;
-  if (data.gpa_scale) document.getElementById('gpaScale').value = data.gpa_scale.toString();
+  if (data.gpa_scale) document.getElementById('gpaScale').value = Number(data.gpa_scale).toFixed(1);
 
   // English proficiency
   if (data.has_english_test) {
@@ -372,6 +378,7 @@ function loadSampleEgyptianStudentProfile() {
     nationality: "Egyptian",
     age: 23,
     academic_status: "Graduated",
+    has_work_experience: null,
     current_education_level: "Bachelor's",
     target_degree: "Master's",
     field_of_study: "Computer Science",
@@ -402,6 +409,7 @@ function calculateProfileCompleteness() {
   const criteria = [
     { name: 'Nationality', met: Boolean(profile.nationality) },
     { name: 'Academic Status', met: Boolean(profile.academic_status) },
+    { name: 'Work Experience Info', met: profile.has_work_experience !== null },
     { name: 'Target Degree', met: Boolean(profile.target_degree) },
     { name: 'Field of Study', met: Boolean(profile.field_of_study) },
     { name: 'GPA', met: profile.gpa !== null && !isNaN(profile.gpa) },
@@ -748,7 +756,7 @@ function openTransparencyModal(item) {
           <div style="font-size: 0.85rem; color: var(--navy-800);">${escapeHtml(crit.details)}</div>
           <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
             <span>Your Profile: <strong>${escapeHtml(String(crit.user_value || 'Not provided'))}</strong></span> &bull; 
-            <span>Required: <strong>${escapeHtml(String(crit.required_value || 'None'))}</strong></span>
+            <span>Required: <strong>${escapeHtml(String(crit.required_value || 'Not specified'))}</strong></span>
           </div>
         </td>
       </tr>
@@ -766,7 +774,7 @@ function openTransparencyModal(item) {
     : `
       <div class="modal-notice-box official">
         <strong>🛡️ Verified Official Source:</strong>
-        This record is sourced directly from official institutional portals. Information was last verified on <strong>${item.last_verified || 'Recent'}</strong>. Please verify deadlines and specific intake requirements directly with the institution.
+        This record is sourced directly from official institutional portals.         Information was last verified on <strong>${item.last_verified || 'Not provided'}</strong>. Please verify deadlines and specific intake requirements directly with the institution.
       </div>
     `;
 
@@ -951,6 +959,10 @@ function updateChatProfileContext() {
       <div class="summary-row">
         <span class="summary-label">English Test:</span>
         <span class="summary-value">${profile.has_english_test ? `${profile.english_test_type} (${profile.english_test_score || 'Score missing'})` : 'No test yet'}</span>
+          </div>
+          <div class="summary-row">
+        <span class="summary-label">Work Experience:</span>
+        <span class="summary-value">${profile.has_work_experience === null || profile.has_work_experience === undefined ? 'Not provided' : profile.has_work_experience ? 'Yes' : 'No'}</span>
       </div>
       <div class="summary-row">
         <span class="summary-label">Funding Pref:</span>
@@ -1061,7 +1073,7 @@ function appendChatMessage(role, content, scholarships = [], sources = []) {
                 <a href="${s.official_url}" target="_blank" rel="noopener noreferrer" style="color: var(--blue-600); font-weight: 600;">
                   ${escapeHtml(s.scholarship_name)} (Official Website)
                 </a>
-                <span style="color: #94a3b8; font-size: 0.72rem;">&bull; Verified: ${s.last_verified || 'Recent'}</span>
+                <span style="color: #94a3b8; font-size: 0.72rem;">&bull; Verified: ${s.last_verified || 'Not provided'}</span>
               </li>
             `).join('')}
           </ul>

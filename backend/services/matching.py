@@ -35,10 +35,12 @@ def normalize_gpa(gpa: Optional[float], scale: Optional[float]) -> Optional[floa
 
 def check_degree_match(
     student_target: Optional[str], 
-    scholarship_degrees: List[str]
+    scholarship_degrees: Optional[List[str]]
 ) -> Tuple[str, str]:
     if not student_target or not student_target.strip():
         return "Unknown", "Target degree not specified in student profile."
+    if scholarship_degrees is None:
+        return "Unknown", "Scholarship degree requirements are not specified."
     
     st = student_target.lower().strip()
     sch_degrees_lower = [d.lower() for d in scholarship_degrees]
@@ -73,10 +75,12 @@ def check_degree_match(
 
 def check_nationality_match(
     student_nationality: Optional[str],
-    allowed_nationalities: List[str]
+    allowed_nationalities: Optional[List[str]]
 ) -> Tuple[str, str]:
     if not student_nationality or not student_nationality.strip():
         return "Unknown", "Nationality not specified in profile. Citizenship requirement cannot be verified."
+    if allowed_nationalities is None:
+        return "Unknown", "Scholarship nationality requirements are not specified."
 
     sn = student_nationality.strip().lower()
     allowed_lower = [n.lower() for n in allowed_nationalities]
@@ -99,10 +103,12 @@ def check_nationality_match(
 
 def check_academic_status_match(
     student_status: Optional[str],
-    allowed_statuses: List[str]
+    allowed_statuses: Optional[List[str]]
 ) -> Tuple[str, str]:
     if not student_status or not student_status.strip():
         return "Unknown", "Academic status not specified in profile."
+    if allowed_statuses is None:
+        return "Unknown", "Scholarship academic status requirements are not specified."
 
     ss = student_status.strip().lower()
     allowed_lower = [s.lower() for s in allowed_statuses]
@@ -128,8 +134,10 @@ def check_academic_status_match(
 def check_field_match(
     student_field: Optional[str],
     preferred_fields: List[str],
-    scholarship_fields: List[str]
+    scholarship_fields: Optional[List[str]]
 ) -> Tuple[str, str]:
+    if scholarship_fields is None:
+        return "Unknown", "Scholarship field requirements are not specified."
     sch_fields_lower = [f.lower() for f in scholarship_fields]
     if "all fields" in sch_fields_lower or "any" in sch_fields_lower:
         return "Match", "Scholarship is open to all academic disciplines."
@@ -155,7 +163,15 @@ def check_field_match(
             if cand in sch_f or sch_f in cand:
                 return "Match", f"Field '{cand.title()}' matches program discipline ({sch_f.title()})."
             # STEM checks
-            if any(k in cand for k in stem_keywords) and any(k in sch_f for k in stem_keywords + ["stem", "sciences"]):
+            candidate_is_stem = any(
+                k in cand.split() if len(k) <= 2 else k in cand
+                for k in stem_keywords
+            )
+            scholarship_is_stem = any(
+                k in sch_f.split() if len(k) <= 2 else k in sch_f
+                for k in stem_keywords + ["stem"]
+            )
+            if candidate_is_stem and scholarship_is_stem:
                 return "Match", f"Field '{cand.title()}' aligns with program computing/STEM discipline ({sch_f.title()})."
             # Engineering checks
             if any(k in cand for k in eng_keywords) and ("engineering" in sch_f or "stem" in sch_f):
@@ -174,7 +190,7 @@ def check_gpa_match(
     gpa_scale: Optional[float]
 ) -> Tuple[str, str]:
     if min_gpa is None:
-        return "Match", "No minimum GPA requirement specified by scholarship."
+        return "Unknown", "The scholarship's minimum GPA requirement is not specified or verified."
 
     if student_gpa is None:
         return "Unknown", f"GPA not provided in student profile. Minimum required is {min_gpa} (scale {gpa_scale or 4.0})."
@@ -215,7 +231,10 @@ def check_language_match(
     ielts_min: Optional[float],
     toefl_min: Optional[float]
 ) -> Tuple[str, str]:
-    if not ielts_required:
+    if ielts_required is None:
+        return "Unknown", "The scholarship's English proficiency test requirement is not specified or verified."
+
+    if ielts_required is False:
         return "Match", "No mandatory English test certificate requirement explicitly stated."
 
     if has_test is False or has_test is None:
@@ -232,25 +251,38 @@ def check_language_match(
     if "IELTS" in tt:
         if test_score is None:
             return "Unknown", f"IELTS test noted, but score is not provided (minimum: {ielts_min or 'required'})."
-        if ielts_min is not None:
-            if test_score >= ielts_min:
-                return "Match", f"IELTS score ({test_score}) meets or exceeds requirement of {ielts_min}."
-            else:
-                return "No Match", f"IELTS score ({test_score}) is below the minimum required of {ielts_min}."
-        return "Match", f"IELTS score of {test_score} submitted."
+        if ielts_min is None:
+            return "Unknown", "The scholarship's minimum IELTS score is not specified or verified."
+        if test_score >= ielts_min:
+            return "Match", f"IELTS score ({test_score}) meets or exceeds requirement of {ielts_min}."
+        return "No Match", f"IELTS score ({test_score}) is below the minimum required of {ielts_min}."
 
     if "TOEFL" in tt:
         if test_score is None:
             return "Unknown", f"TOEFL test noted, but score is not provided (minimum: {toefl_min or 'required'})."
-        if toefl_min is not None:
-            if test_score >= toefl_min:
-                return "Match", f"TOEFL score ({test_score}) meets or exceeds requirement of {toefl_min}."
-            else:
-                return "No Match", f"TOEFL score ({test_score}) is below the minimum required of {toefl_min}."
-        return "Match", f"TOEFL score of {test_score} submitted."
+        if toefl_min is None:
+            return "Unknown", "The scholarship's minimum TOEFL score is not specified or verified."
+        if test_score >= toefl_min:
+            return "Match", f"TOEFL score ({test_score}) meets or exceeds requirement of {toefl_min}."
+        return "No Match", f"TOEFL score ({test_score}) is below the minimum required of {toefl_min}."
 
     # Other test types like Duolingo
     return "Unknown", f"Submitted test '{test_type}' requires official university equivalence verification."
+
+
+def check_work_experience_match(
+    has_work_experience: Optional[bool],
+    required: Optional[bool]
+) -> Tuple[str, str]:
+    if required is None:
+        return "Unknown", "The scholarship's work experience requirement is not specified or verified."
+    if required is False:
+        return "Match", "No work experience requirement is specified."
+    if has_work_experience is None:
+        return "Unknown", "Work experience information is missing from the student profile."
+    if has_work_experience:
+        return "Match", "Student reports work experience, meeting the recorded requirement."
+    return "No Match", "The scholarship requires work experience, which the student does not report."
 
 
 def evaluate_scholarship(
@@ -266,7 +298,7 @@ def evaluate_scholarship(
     breakdown: Dict[str, CriterionDetail] = {}
 
     # 1. Target Degree
-    deg_status, deg_detail = check_degree_match(profile.target_degree, sch.get("degree_levels", []))
+    deg_status, deg_detail = check_degree_match(profile.target_degree, sch.get("degree_levels"))
     breakdown["degree_level"] = CriterionDetail(
         status=deg_status,
         details=deg_detail,
@@ -275,7 +307,7 @@ def evaluate_scholarship(
     )
 
     # 2. Nationality
-    nat_status, nat_detail = check_nationality_match(profile.nationality, elig.get("nationalities", []))
+    nat_status, nat_detail = check_nationality_match(profile.nationality, elig.get("nationalities"))
     breakdown["nationality"] = CriterionDetail(
         status=nat_status,
         details=nat_detail,
@@ -284,7 +316,7 @@ def evaluate_scholarship(
     )
 
     # 3. Academic Status
-    status_status, status_detail = check_academic_status_match(profile.academic_status, elig.get("academic_status", []))
+    status_status, status_detail = check_academic_status_match(profile.academic_status, elig.get("academic_status"))
     breakdown["academic_status"] = CriterionDetail(
         status=status_status,
         details=status_detail,
@@ -296,7 +328,7 @@ def evaluate_scholarship(
     field_status, field_detail = check_field_match(
         profile.field_of_study, 
         profile.preferred_fields, 
-        sch.get("fields", [])
+        sch.get("fields")
     )
     breakdown["field_of_study"] = CriterionDetail(
         status=field_status,
@@ -316,7 +348,22 @@ def evaluate_scholarship(
         status=gpa_status,
         details=gpa_detail,
         user_value=f"{profile.gpa}/{profile.gpa_scale}" if profile.gpa is not None else None,
-        required_value=f"{elig.get('min_gpa')}/{elig.get('gpa_scale')}" if elig.get('min_gpa') is not None else "None"
+        required_value=(
+            f"{elig.get('min_gpa')}/{elig.get('gpa_scale')}"
+            if elig.get("min_gpa") is not None
+            else "Not specified"
+        )
+    )
+
+    work_status, work_detail = check_work_experience_match(
+        profile.has_work_experience,
+        elig.get("requires_work_experience")
+    )
+    breakdown["work_experience"] = CriterionDetail(
+        status=work_status,
+        details=work_detail,
+        user_value=profile.has_work_experience,
+        required_value=elig.get("requires_work_experience")
     )
 
     # 6. English Requirement
@@ -332,7 +379,12 @@ def evaluate_scholarship(
         status=lang_status,
         details=lang_detail,
         user_value=f"{profile.english_test_type} {profile.english_test_score}" if profile.has_english_test else "No test",
-        required_value=f"IELTS {lang.get('ielts_min_score')} / TOEFL {lang.get('toefl_min_score')}" if lang.get("ielts_required") else "None"
+        required_value=(
+            f"IELTS {lang.get('ielts_min_score')} / TOEFL {lang.get('toefl_min_score')}"
+            if lang.get("ielts_required") is True
+            else "None" if lang.get("ielts_required") is False
+            else "Unknown"
+        )
     )
 
     # 7. Age (when applicable)
