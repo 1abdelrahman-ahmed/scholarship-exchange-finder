@@ -715,7 +715,7 @@ function openTransparencyModal(item) {
   const officialLink = document.getElementById('modalOfficialLinkBtn');
 
   title.textContent = item.scholarship_name;
-  subtitle.textContent = `${item.university} &bull; ${item.country}`;
+  subtitle.textContent = `${item.university} • ${item.country}`;
 
   // Badges
   let statusClass = 'chip-potential';
@@ -740,7 +740,10 @@ function openTransparencyModal(item) {
 
   // Build Criteria Table Rows
   const breakdownRows = Object.entries(item.criteria_breakdown || {}).map(([key, crit]) => {
-    const label = key.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const label = {
+      field_of_study: 'Field of Study',
+      gpa: 'GPA',
+    }[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     let badgeHtml = '<span class="status-badge-unknown">⚠️ Unknown</span>';
     if (crit.status === 'Match') {
       badgeHtml = '<span class="status-badge-match">✅ Match</span>';
