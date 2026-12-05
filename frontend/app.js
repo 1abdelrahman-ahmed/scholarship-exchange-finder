@@ -769,6 +769,7 @@ function openTransparencyModal(item) {
       <div class="modal-notice-box illustrative">
         <strong>⚠️ Illustrative Demonstration Record:</strong>
         This opportunity was created synthetically to test and demonstrate edge cases in scholarship matching (such as zero-minimum-GPA or partner fellowships). It is NOT an active official scholarship application.
+        <p>No official link exists for illustrative records.</p>
       </div>
     `
     : `
@@ -824,10 +825,11 @@ function openTransparencyModal(item) {
   `;
 
   // Official link button
-  if (item.official_source) {
+  if (item.scholarship_data_status !== 'illustrative' && item.official_source) {
     officialLink.href = item.official_source;
     officialLink.style.display = 'inline-flex';
   } else {
+    officialLink.removeAttribute('href');
     officialLink.style.display = 'none';
   }
 
