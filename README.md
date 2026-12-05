@@ -120,7 +120,7 @@ scholarship-exchange-finder/
 
 ### 2. Clone Repository & Open Directory
 ```bash
-git clone <repository-url>
+git clone https://github.com/1abdelrahman-ahmed/scholarship-exchange-finder
 cd scholarship-exchange-finder
 ```
 
