@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from backend.main import app
 from backend.models.schemas import StudentProfile
+from backend.services import chatbot
 from backend.services.chatbot import filter_relevant_results, has_unverified_claim
 from backend.services.matching import match_scholarships
 
@@ -130,6 +131,72 @@ def test_chat_rejects_unverified_model_facts():
         profile,
         results,
     )
+    cern_results = filter_relevant_results(
+        "Does CERN require IELTS?",
+        match_scholarships(profile).results,
+    )
+    assert has_unverified_claim(
+        "Work experience is unlikely to be a blocker.",
+        profile,
+        cern_results,
+    )
+
+
+@pytest.mark.parametrize("fail_primary", [False, True])
+def test_chat_replaces_unsupported_reassurance_in_model_reply(monkeypatch, fail_primary):
+    import groq
+    from types import SimpleNamespace
+
+    completion_calls = 0
+
+    def create_completion(**kwargs):
+        nonlocal completion_calls
+        completion_calls += 1
+        if fail_primary and completion_calls == 1:
+            raise RuntimeError("Simulated primary model failure")
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(
+                        content="Work experience is unlikely to be a blocker."
+                    )
+                )
+            ]
+        )
+
+    class FakeGroq:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(
+                completions=SimpleNamespace(
+                    create=create_completion
+                )
+            )
+
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-test-key")
+    monkeypatch.setattr(groq, "Groq", FakeGroq)
+    monkeypatch.setattr(
+        chatbot, "get_working_groq_model", lambda client, requested_model=None: "test-model"
+    )
+    response = client.post(
+        "/api/chat",
+        json={
+            "message": "Does CERN require IELTS?",
+            "profile": {
+                "nationality": "Egyptian",
+                "academic_status": "Current Student",
+                "has_work_experience": True,
+                "target_degree": "Summer Exchange",
+                "field_of_study": "Physics",
+                "gpa": 3.5,
+                "gpa_scale": 4.0,
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    answer = response.json()["assistant_message"]
+    assert "unlikely to be a blocker" not in answer
+    assert "Showing the deterministic assessment instead." in answer
 
 
 @pytest.mark.parametrize(
