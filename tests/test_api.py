@@ -96,10 +96,14 @@ def test_chat_retrieves_named_and_illustrative_scholarships():
         "Why is Chevening suitable? State only its recorded English and work-experience criteria.",
         results,
     )
+    cern_record = filter_relevant_results(
+        "Does CERN require IELTS for this record?", results
+    )
     demos = filter_relevant_results("Show illustrative demo records", results)
 
     assert {item.scholarship_id for item in named} == {"SCH002", "SCH003"}
     assert {item.scholarship_id for item in explicitly_named} == {"SCH002"}
+    assert {item.scholarship_id for item in cern_record} == {"SCH009"}
     assert demos
     assert all(item.scholarship_data_status == "illustrative" for item in demos)
 
