@@ -2,6 +2,18 @@
 
 An AI-powered, transparent academic scholarship and international exchange discovery platform built with **FastAPI**, **Vanilla HTML/CSS/JavaScript**, and the **Groq API**.
 
+## Prototype in Action
+
+![Scholarship Finder assistant showing matched scholarships and official sources](frontend/assets/assistant-scholarship-matches.png)
+
+The assistant matches a student profile to scholarship opportunities and links to their official portals.
+
+### What This Prototype Does Not Do
+
+- It does not predict admission outcomes or guarantee eligibility; match status only reflects the listed program criteria.
+- It does not submit applications or contact programs on your behalf; apply through official portals.
+- It does not guess missing requirements, and illustrative records are not real active opportunities.
+
 ---
 
 ## 🌟 Human-AI Interaction (HAI) Principle: Transparency
@@ -35,7 +47,7 @@ University students seeking international scholarships often face black-box reco
    - Real-time search and filter by country, funding type, and degree level.
    - Interactive **Transparency Breakdown Modal** with criteria-by-criteria analysis.
 4. **AI Assistant Chatbot:**
-   - Conversational assistant powered by Groq (`llama-3.3-70b-versatile`).
+   - Conversational assistant powered by the Groq API (`GROQ_MODEL`, set to `llama-3.3-70b-versatile` in `.env.example`).
    - Automatically injects profile context and authoritative matching engine evaluations.
    - One-click suggested prompts and fresh session management.
    - Graceful fallback: If no Groq API key is configured, the assistant automatically operates in deterministic engine mode without failing!
@@ -54,7 +66,7 @@ University students seeking international scholarships often face black-box reco
   - Uvicorn
 - **AI Engine:**
   - Groq Python SDK (`groq`)
-  - Configurable model (default: `llama-3.3-70b-versatile` or `llama-3.1-8b-instant`)
+  - Model selected by `GROQ_MODEL` (`llama-3.3-70b-versatile` in the provided environment example)
 - **Data Storage:**
   - `backend/data/scholarships.json` as single source of truth.
   - Browser `localStorage` for student profile.
@@ -147,8 +159,7 @@ GROQ_API_KEY=gsk_your_actual_groq_api_key_here
 GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
-> 💡 **Note on Testing without an API Key:**
-> If `GROQ_API_KEY` is not provided or left as placeholder, the system will run smoothly in **deterministic fallback mode** using the Python matching engine.
+`GROQ_API_KEY` is obtained from [Groq Console](https://console.groq.com/keys) and belongs in the root `.env` file. It enables Groq-powered chat; the app, scholarship explorer, and deterministic matching work without it. If the key is missing or remains a placeholder, chat uses the deterministic fallback.
 
 ---
 
