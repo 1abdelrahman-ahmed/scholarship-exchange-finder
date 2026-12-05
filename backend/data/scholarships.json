@@ -554,5 +554,44 @@
       "last_verified": "2024-11-20",
       "data_status": "illustrative"
     }
+  },
+  {
+    "id": "SCH015",
+    "name": "[DEMO / Illustrative] Restricted-Nationality Summer Exchange Test Record",
+    "university": "Illustrative Partner Institutions",
+    "country": "Spain",
+    "description": "[DEMO / Illustrative Data for Testing] Synthetic summer exchange record for comparing restricted nationality eligibility with global programs. This is not an active opportunity.",
+    "degree_levels": ["Summer Exchange", "Bachelor"],
+    "fields": ["All Fields"],
+    "eligibility": {
+      "nationalities": ["Egyptian", "German"],
+      "academic_status": null,
+      "min_gpa": null,
+      "gpa_scale": 4.0,
+      "max_age": null
+    },
+    "funding": {
+      "type": "Not specified",
+      "tuition": null,
+      "monthly_stipend": null,
+      "stipend_amount": null,
+      "accommodation": null,
+      "travel": null
+    },
+    "language": {
+      "ielts_required": null,
+      "ielts_min_score": null,
+      "toefl_min_score": null
+    },
+    "application": {
+      "deadline": null,
+      "application_url": null,
+      "official_url": null
+    },
+    "transparency": {
+      "source_url": null,
+      "last_verified": null,
+      "data_status": "illustrative"
+    }
   }
 ]
