@@ -78,20 +78,22 @@ def build_safe_profile_summary(profile: Optional[StudentProfile]) -> Dict[str, A
     }
 
 
+SCHOLARSHIP_NAME_STOP_WORDS = {
+    "a", "an", "and", "award", "degree", "exchange", "for", "of", "program",
+    "programme", "research", "scholarship", "scholarships", "student", "summer",
+    "the", "grant", "fellowship", "fully", "funded", "record", "test",
+}
+
+
 def find_named_scholarships(
     message: str, results: List[MatchingResult]
 ) -> List[MatchingResult]:
     message_words = set(re.findall(r"[a-z0-9]+", message.lower()))
-    stop_words = {
-        "a", "an", "and", "award", "degree", "exchange", "for", "of", "program",
-        "programme", "research", "scholarship", "scholarships", "student", "summer",
-        "the", "grant", "fellowship", "fully", "funded",
-    }
     named = []
     for result in results:
         identifying_words = {
             word for word in re.findall(r"[a-z0-9]+", result.scholarship_name.lower())
-            if len(word) >= 3 and word not in stop_words
+            if len(word) >= 3 and word not in SCHOLARSHIP_NAME_STOP_WORDS
         }
         if identifying_words & message_words:
             named.append(result)
@@ -111,11 +113,7 @@ def find_last_named_scholarship(
         for result in results:
             identifying_words = {
                 word for word in re.findall(r"[a-z0-9]+", result.scholarship_name.lower())
-                if len(word) >= 3 and word not in {
-                    "a", "an", "and", "award", "degree", "exchange", "for", "of",
-                    "program", "programme", "research", "scholarship", "scholarships",
-                    "student", "summer", "the", "grant", "fellowship", "fully", "funded",
-                }
+                if len(word) >= 3 and word not in SCHOLARSHIP_NAME_STOP_WORDS
             }
             positions = [
                 match.start()
