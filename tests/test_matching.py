@@ -198,6 +198,34 @@ def test_global_eligibility_is_explicit_and_unlisted_nationality_is_not():
     assert check_nationality_match("Atlantian", ["Egyptian"])[0] == "No Match"
 
 
+def test_restricted_summer_demo_contrasts_with_global_cern_record():
+    scholarships = load_scholarships()
+    restricted = next(s for s in scholarships if s["id"] == "SCH015")
+    profile = StudentProfile(
+        nationality="Japanese",
+        academic_status="Current Student",
+        target_degree="Summer Exchange",
+        field_of_study="Physics",
+    )
+
+    restricted_result = evaluate_scholarship(restricted, profile)
+    cern_result = evaluate_scholarship(
+        next(s for s in scholarships if s["id"] == "SCH009"),
+        profile,
+    )
+
+    assert restricted["name"].startswith("[DEMO / Illustrative]")
+    assert restricted["transparency"]["data_status"] == "illustrative"
+    assert restricted["eligibility"]["nationalities"] == ["Egyptian", "German"]
+    assert restricted["application"]["deadline"] is None
+    assert restricted["application"]["application_url"] is None
+    assert restricted["application"]["official_url"] is None
+    assert restricted["transparency"]["source_url"] is None
+    assert restricted["transparency"]["last_verified"] is None
+    assert restricted_result.criteria_breakdown["nationality"].status == "No Match"
+    assert cern_result.criteria_breakdown["nationality"].status == "Match"
+
+
 def test_computer_science_does_not_match_social_sciences_by_keyword_overlap():
     response = evaluate_scholarship(
         next(s for s in load_scholarships() if s["id"] == "SCH001"),
