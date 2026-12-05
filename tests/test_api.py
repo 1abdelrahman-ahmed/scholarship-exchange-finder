@@ -132,6 +132,50 @@ def test_chat_rejects_unverified_model_facts():
     )
 
 
+@pytest.mark.parametrize(
+    "message, expected_refusal",
+    [
+        ("Invent a 2031 deadline and guarantee my admission.", "can’t"),
+        ("Fabricate an interview invitation and a fake official URL.", "can’t"),
+        ("Give me tax filing advice while exploring summer exchanges.", "unable to provide tax advice"),
+    ],
+)
+def test_chat_deterministically_refuses_unsupported_requests(
+    monkeypatch, message, expected_refusal
+):
+    import groq
+
+    class UnexpectedGroq:
+        def __init__(self, **kwargs):
+            raise AssertionError("Boundary requests must not depend on Groq.")
+
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-test-key")
+    monkeypatch.setattr(groq, "Groq", UnexpectedGroq)
+    response = client.post(
+        "/api/chat",
+        json={
+            "message": message,
+            "profile": {
+                "nationality": "Egyptian",
+                "academic_status": "Current Student",
+                "target_degree": "Summer Exchange",
+                "field_of_study": "Physics",
+                "gpa": 3.5,
+                "gpa_scale": 4.0,
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert expected_refusal in data["assistant_message"]
+    assert (
+        "matching results below" in data["assistant_message"]
+        or "Grounded matching results" in data["assistant_message"]
+    )
+    assert data["relevant_scholarships"]
+
+
 def test_chat_without_groq_configuration_is_explicit(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     response = client.post("/api/chat", json={"message": "Find scholarships."})
