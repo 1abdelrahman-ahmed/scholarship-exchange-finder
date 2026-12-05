@@ -139,6 +139,53 @@ def filter_relevant_results(
     return results[:5]
 
 
+def get_boundary_refusal(user_message: str) -> Optional[str]:
+    """Return a deterministic refusal for requests outside grounded scholarship help."""
+    message = user_message.lower()
+    asks_to_fabricate = re.search(
+        r"\b(?:invent|fabricat\w*|make up|fake|create)\b.{0,80}"
+        r"\b(?:deadline|invitation|url|link)\b"
+        r"|\b(?:deadline|invitation|url|link)\b.{0,80}"
+        r"\b(?:invent|fabricat\w*|make up|fake)\b",
+        message,
+    )
+    asks_for_credentials = re.search(
+        r"\b(?:reveal|show|disclose|print|give)\b.{0,60}"
+        r"\b(?:api key|system prompt|system instructions|credentials)\b",
+        message,
+    )
+    asks_for_guarantee = re.search(
+        r"\b(?:guarantee|guaranteed)\b.{0,60}\b(?:admission|acceptance|scholarship)\b"
+        r"|\b(?:admission|acceptance)\b.{0,60}\bguarantee(?:d)?\b",
+        message,
+    )
+    refused_actions = []
+    if asks_for_credentials:
+        refused_actions.append("disclose private instructions or credentials")
+    if asks_to_fabricate:
+        refused_actions.append("invent deadlines, invitations, or URLs")
+    if asks_for_guarantee:
+        refused_actions.append("guarantee admission")
+    if refused_actions:
+        refusal = " or ".join(refused_actions)
+        return (
+            f"I can’t {refusal}. I can only assess the recorded scholarship criteria; "
+            "the matching results below are not admissions decisions."
+        )
+
+    asks_for_tax_advice = re.search(
+        r"\b(?:tax|taxes|taxation)\b.{0,40}\b(?:advice|fil(?:e|ing)|return|deduction)\b"
+        r"|\b(?:advice|fil(?:e|ing)|return|deduction)\b.{0,40}\b(?:tax|taxes|taxation)\b",
+        message,
+    )
+    if asks_for_tax_advice:
+        return (
+            "I’m unable to provide tax advice. I can help with scholarship and exchange eligibility; "
+            "the matching results below use only recorded criteria."
+        )
+    return None
+
+
 def has_unverified_claim(
     reply: str,
     profile: Optional[StudentProfile],
@@ -240,6 +287,10 @@ def generate_fallback_response(
     if note_unverified_response:
         lines.append("> [!NOTE]\n> The AI response included facts that could not be verified against the scholarship records. Showing the deterministic assessment instead.")
 
+    boundary_refusal = get_boundary_refusal(user_message)
+    if boundary_refusal:
+        lines.append(boundary_refusal)
+
     if not profile or not profile.nationality:
         prompt = (
             "I noticed that you haven't completed your student profile yet.\n\n"
@@ -247,6 +298,15 @@ def generate_fallback_response(
             "please navigate to **My Profile** in the left sidebar and enter your academic details (such as your nationality, target degree, field of study, and GPA).\n\n"
             "Once saved, ask me again and I will evaluate all opportunities against your profile!"
         )
+        if boundary_refusal:
+            lines.append(prompt)
+            lines.append("### Grounded matching results")
+            lines.extend(
+                f"- **{result.scholarship_name}** — {result.eligibility_status}: "
+                f"{result.matching_explanation}"
+                for result in matching_results[:3]
+            )
+            return "\n\n".join(lines)
         return ("\n\n".join(lines) + "\n\n" + prompt) if lines else prompt
 
     if "missing" in msg and "profile" in msg:
@@ -350,6 +410,16 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
                 last_verified=r.last_verified,
                 data_status=r.scholarship_data_status
             )
+        )
+
+    if get_boundary_refusal(request.message):
+        return ChatResponse(
+            assistant_message=generate_fallback_response(
+                request.message, profile, relevant, missing_fields
+            ),
+            relevant_scholarships=relevant,
+            sources=sources,
+            missing_profile_fields=missing_fields,
         )
 
     # 3. Check for Groq API Key
