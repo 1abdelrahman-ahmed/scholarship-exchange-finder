@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from backend.main import app
-from backend.models.schemas import StudentProfile
+from backend.models.schemas import ChatMessage, StudentProfile
 from backend.services import chatbot
 from backend.services.chatbot import filter_relevant_results, has_unverified_claim
 from backend.services.matching import match_scholarships
@@ -102,6 +102,31 @@ def test_chat_retrieves_named_and_illustrative_scholarships():
     assert {item.scholarship_id for item in explicitly_named} == {"SCH002"}
     assert demos
     assert all(item.scholarship_data_status == "illustrative" for item in demos)
+
+
+def test_chat_followup_pronoun_keeps_last_named_scholarship_cards():
+    profile = StudentProfile(
+        nationality="Egyptian",
+        academic_status="Graduated",
+        target_degree="Master's",
+        field_of_study="Computer Science",
+        gpa=3.65,
+        has_english_test=True,
+        english_test_type="IELTS",
+        english_test_score=7.0,
+    )
+    results = match_scholarships(profile).results
+    history = [
+        ChatMessage(role="user", content="Why was DAAD Helmut-Schmidt recommended?"),
+        ChatMessage(role="assistant", content="DAAD Helmut-Schmidt matched the recorded field."),
+        ChatMessage(role="user", content="Why is it unsuitable?"),
+    ]
+
+    followup_results = filter_relevant_results(
+        "What makes it unsuitable?", results, history
+    )
+
+    assert [item.scholarship_id for item in followup_results] == ["SCH001"]
 
 
 def test_chat_rejects_unverified_model_facts():
