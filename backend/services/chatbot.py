@@ -244,6 +244,18 @@ def has_unverified_claim(
         return True
 
     lowered_reply = reply.lower()
+    if re.search(
+        r"\bwork experience\b.{0,70}\b(?:unlikely|probably|likely|shouldn['’]?t|"
+        r"not likely|not be a|isn['’]?t a|is not a)\b.{0,40}"
+        r"\b(?:blocker|problem|issue|barrier|hurdle)\b",
+        lowered_reply,
+    ) and any(
+        result.criteria_breakdown.get("work_experience")
+        and result.criteria_breakdown["work_experience"].status == "Unknown"
+        for result in results
+    ):
+        return True
+
     for result in results:
         english = result.criteria_breakdown.get("english_requirement")
         if english and "no mandatory english test" in english.details.lower():
@@ -535,6 +547,7 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
         )
     except Exception as e:
         # Try alternate candidate before dropping to fallback
+        note_unverified_response = False
         try:
             from groq import Groq
             client = Groq(api_key=groq_api_key)
@@ -547,12 +560,15 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
             )
             reply = chat_completion.choices[0].message.content or ""
             if reply.strip():
-                return ChatResponse(
-                    assistant_message=reply,
-                    relevant_scholarships=relevant,
-                    sources=sources,
-                    missing_profile_fields=missing_fields
-                )
+                if has_unverified_claim(reply, profile, relevant):
+                    note_unverified_response = True
+                else:
+                    return ChatResponse(
+                        assistant_message=reply,
+                        relevant_scholarships=relevant,
+                        sources=sources,
+                        missing_profile_fields=missing_fields
+                    )
         except Exception:
             pass
 
@@ -562,7 +578,8 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
             profile, 
             relevant, 
             missing_fields, 
-            note_groq_missing=True
+            note_groq_missing=not note_unverified_response,
+            note_unverified_response=note_unverified_response,
         )
         return ChatResponse(
             assistant_message=fallback_msg,
