@@ -78,34 +78,80 @@ def build_safe_profile_summary(profile: Optional[StudentProfile]) -> Dict[str, A
     }
 
 
-def filter_relevant_results(
-    user_message: str,
-    results: List[MatchingResult]
+def find_named_scholarships(
+    message: str, results: List[MatchingResult]
 ) -> List[MatchingResult]:
-    msg = user_message.lower()
-    message_words = set(re.findall(r"[a-z0-9]+", msg))
-
-    if "demo" in message_words or "illustrative" in message_words:
-        demos = [r for r in results if r.scholarship_data_status == "illustrative"]
-        if demos:
-            return demos[:5]
-
+    message_words = set(re.findall(r"[a-z0-9]+", message.lower()))
     stop_words = {
         "a", "an", "and", "award", "degree", "exchange", "for", "of", "program",
         "programme", "research", "scholarship", "scholarships", "student", "summer",
         "the", "grant", "fellowship", "fully", "funded",
     }
-    explicitly_named = []
+    named = []
     for result in results:
         identifying_words = {
             word for word in re.findall(r"[a-z0-9]+", result.scholarship_name.lower())
             if len(word) >= 3 and word not in stop_words
         }
         if identifying_words & message_words:
-            explicitly_named.append(result)
+            named.append(result)
+    return named
+
+
+def find_last_named_scholarship(
+    history: List[ChatMessage], results: List[MatchingResult]
+) -> Optional[MatchingResult]:
+    last_named = None
+    for previous in history:
+        if previous.role != "user":
+            continue
+        previous_text = previous.content.lower()
+        latest_mention = -1
+        named_in_message = None
+        for result in results:
+            identifying_words = {
+                word for word in re.findall(r"[a-z0-9]+", result.scholarship_name.lower())
+                if len(word) >= 3 and word not in {
+                    "a", "an", "and", "award", "degree", "exchange", "for", "of",
+                    "program", "programme", "research", "scholarship", "scholarships",
+                    "student", "summer", "the", "grant", "fellowship", "fully", "funded",
+                }
+            }
+            positions = [
+                match.start()
+                for word in identifying_words
+                for match in re.finditer(rf"\b{re.escape(word)}\b", previous_text)
+            ]
+            if positions and max(positions) >= latest_mention:
+                named_in_message = result
+                latest_mention = max(positions)
+        if named_in_message:
+            last_named = named_in_message
+    return last_named
+
+
+def filter_relevant_results(
+    user_message: str,
+    results: List[MatchingResult],
+    history: Optional[List[ChatMessage]] = None,
+) -> List[MatchingResult]:
+    msg = user_message.lower()
+    message_words = set(re.findall(r"[a-z0-9]+", msg))
+
+    explicitly_named = find_named_scholarships(user_message, results)
     if explicitly_named:
         return explicitly_named[:5]
-    
+
+    if history and re.search(r"\b(?:it|its|this|that|same)\b", msg):
+        previous_named = find_last_named_scholarship(history, results)
+        if previous_named:
+            return [previous_named]
+
+    if "demo" in message_words or "illustrative" in message_words:
+        demos = [r for r in results if r.scholarship_data_status == "illustrative"]
+        if demos:
+            return demos[:5]
+
     # Keyword-based preference filtering
     if "germany" in msg:
         filtered = [r for r in results if "germany" in r.country.lower()]
@@ -405,10 +451,9 @@ async def process_chat(request: ChatRequest) -> ChatResponse:
     
     # 1. Run deterministic matching engine
     match_resp = match_scholarships(profile)
-    conversation_context = " ".join(
-        [message.content for message in request.history[-6:]] + [request.message]
+    relevant = filter_relevant_results(
+        request.message, match_resp.results, request.history
     )
-    relevant = filter_relevant_results(conversation_context, match_resp.results)
 
     # 2. Extract sources
     sources: List[SourceItem] = []
