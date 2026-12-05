@@ -26,6 +26,8 @@ University students seeking international scholarships often face black-box reco
   - 🟡 **Potentially Eligible:** Some mandatory information is unverified or missing from the student's profile (e.g., GPA or English score not yet provided).
   - 🔴 **Not Eligible:** At least one confirmed requirement is not satisfied (e.g., GPA below threshold or restricted nationality).
 - **Comprehensive Criteria Breakdown:** Every opportunity features an inspectable evaluation table showing user values vs. requirements across all criteria.
+- **Deterministic Reply Verification:** Chat replies are checked for unsupported factual claims, including numeric requirements and URLs.
+- **Groq Fallback:** Replies containing claims the verifier cannot ground are replaced with the deterministic assessment from the matching engine.
 - **Official Source Verification:** Every real scholarship links directly to the official government or university portal with the last verified date.
 - **Demo vs. Official Data Transparency:** Synthetic records created for edge-case testing are prominently labeled as illustrative demo data.
 
